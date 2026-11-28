@@ -8,15 +8,23 @@ doesn't depend on Mongoose.
 */
 
 import { User } from './models/User.mjs';
+import mongoose from 'mongoose';
 
 export class DuplicateEmailError extends Error {}
 
 const plain = (u) => (u ? { id: String(u._id), email: u.email, plan: u.plan, passwordHash: u.passwordHash } : null);
 
 export const mongoUserStore = {
+
+  async findById(id) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    return plain(await User.findById(id).lean());
+  },
+
   async findByEmail(email) {
     return plain(await User.findOne({ email }).select('+passwordHash').lean());
   },
+  
   async create({ email, passwordHash }) {
     try {
       return plain(await User.create({ email, passwordHash }));

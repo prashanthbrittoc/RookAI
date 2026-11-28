@@ -13,6 +13,8 @@ import { asyncHandler } from '../utils/http-error.mjs';
 import { signupSchema, loginSchema } from '../validation/auth.mjs';
 import { signToken } from '../auth/tokens.mjs';
 import { COOKIE_NAME, cookieOptions } from '../auth/cookie.mjs';
+import { requireAuth } from '../middleware/require-auth.mjs'
+import { clearAuthCookie } from '../auth/cookie.mjs';
 
 export function createAuthRouter({ auth }) {
   const r = Router();
@@ -30,6 +32,15 @@ export function createAuthRouter({ auth }) {
     res.cookie(COOKIE_NAME, signToken(user.id), cookieOptions());
     res.json({ user });
   }));
+
+  r.get('/me', requireAuth, asyncHandler(async (req, res) => {
+    res.json({ user: await auth.me(req.user.id) });
+  }));
+
+  r.post('/logout', (req, res) => {
+    clearAuthCookie(res);
+    res.json({ ok: true });
+  });
 
   return r;
 }

@@ -21,6 +21,12 @@ export function createAuthService({ users, hash = hashPassword, verify = verifyP
   // Compared against when the email doesn't exist, so "no such user" takes about as long as "wrong password"
   let dummyHash;
 
+  async function me(userId) {
+    const u = await users.findById(userId);
+    if (!u) throw new HttpError(401, 'UNAUTHENTICATED', 'Please log in'); // valid token, but the account is gone
+    return publicUser(u);
+  }
+
   async function signup({ email, password }) {
     const passwordHash = await hash(password);
     try {
@@ -39,5 +45,5 @@ export function createAuthService({ users, hash = hashPassword, verify = verifyP
     return publicUser(user);
   }
 
-  return { signup, login };
+  return { signup, login, me };
 }

@@ -13,12 +13,14 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { createAuthRouter } from './routes/auth.mjs';
 import { errorHandler } from './middleware/error-handler.mjs';
+import { parseOrigins, originCheck } from './middleware/origin-check.mjs';
 
-export function createApp({ auth }) {
+export function createApp({ auth, allowedOrigins = parseOrigins(process.env.CLIENT_ORIGINS) }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
+  app.use(originCheck(allowedOrigins))
 
   app.get('/health', (req, res) => res.json({ ok: true }));
   app.use('/auth', createAuthRouter({ auth }));

@@ -66,3 +66,9 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Known limit: signup reveals "email taken" (usability over enumeration resistance).
 - app.mjs vs server.mjs split, so Supertest can mount the app without a port.
 - One error shape everywhere: { error: { code, message, details? } }.
+
+## 2026-11-29: Route protection, logout and CSRF defense
+- requireAuth verifies the JWT signature only (stateless); /auth/me does the DB lookup, so a deleted account's token fails there.
+- Logout clears the cookie (matching path and flags). It cannot revoke a copied token: accepted limitation of the single-JWT design.
+- Origin check on POST/PUT/PATCH/DELETE: required because the production cookie is SameSite=None. Missing Origin is allowed (curl, tests, server-to-server); an empty allow-list blocks all browser POSTs (fail closed).
+- Auth is covered by Supertest against an injected in-memory store: no database needed.
