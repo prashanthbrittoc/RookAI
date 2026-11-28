@@ -1,3 +1,15 @@
+/*
+Cache key helpers.
+gameHash reads the PGN and makes a SHA-256 hash of just the moves, ignoring headers,
+player names, dates and clock times, so the same game always gets the same hash
+however it was exported. Throws "Invalid PGN" if the PGN can't be read or has no moves.
+cacheKey combines the game hash with everything that changes the result
+(colour, depth, level, model, prompt version, analysis version) into one hash.
+The parts are always in the same order, so the same inputs always give the same key.
+ANALYSIS_VERSION should be bumped whenever thresholds, filters or engine settings change,
+so old cached results stop matching and get re-analysed.
+*/
+
 import crypto from 'crypto';
 import { Chess } from 'chess.js';
 

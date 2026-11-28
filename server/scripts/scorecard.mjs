@@ -1,3 +1,13 @@
+/*
+Prompt scorecard script (dev tool).
+Runs every mistake in out/fixtures.json through the AI explainer at a chosen level
+and checks each explanation for problems: moves not in the engine facts,
+banned words (centipawn, Stockfish, eval numbers), and explanations that run too long.
+Prints a results table, a count of mistake themes, and how many came out clean,
+then saves full results to a scorecard file tagged with the prompt version.
+*/
+
+
 import fs from 'fs';
 import { explainMistake, PROMPT_VERSION } from '../src/llm/explain.mjs';
 import { findUnknownMoves } from '../src/llm/check.mjs';

@@ -1,3 +1,19 @@
+/*
+Chess.com API client.
+normalizeUsername trims and lowercases a username and rejects anything that isn't
+3-25 letters, numbers, _ or -.
+normalizeGame turns a raw Chess.com game into RookAI's format: game ID, archive month,
+the user's colour, opponent and ratings, result (win/loss/draw), how it ended, time control,
+date, URL and PGN. It returns null for games that can't be analysed (variants like Chess960,
+missing PGN, or games the user didn't play in).
+getRecentGames fetches the newest games, going back month by month (up to 3 months),
+one request at a time because Chess.com asks apps not to send requests in parallel.
+getGameById finds one game by its ID within a given month's archive.
+Every request sends a User-Agent with a contact address (Chess.com asks for this),
+times out after 8 seconds, and is cached in memory for 60 seconds.
+Failures become ChessComErrors: user or game not found, rate limited, timeout, or Chess.com down.
+*/
+
 import { ChessComError } from './chesscom-errors.mjs';
 import 'dotenv/config'
 
@@ -80,7 +96,7 @@ export function createChessComClient({
     return data;
   }
 
-  // methods are added in Block 4
+  
     async function getRecentGames(rawUsername, { limit = 20, maxMonths = 3 } = {}) {
     const username = normalizeUsername(rawUsername);
     const { archives = [] } = await getJson(`${BASE}/player/${username}/games/archives`);

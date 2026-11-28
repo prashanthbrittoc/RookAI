@@ -1,3 +1,12 @@
+/*
+Auth input validation (Zod schemas).
+The email is trimmed, lowercased, must be a valid email address and at most 254 characters.
+Signup passwords must be 8-72 characters. 72 is the limit because bcrypt
+only uses the first 72 bytes of a password and ignores the rest.
+Login only checks that a password was entered (up to 72 characters), so someone guessing
+passwords can't learn the signup rules from the error messages.
+*/
+
 import { z } from 'zod';
 
 const email = z.string().trim().toLowerCase().email().max(254);

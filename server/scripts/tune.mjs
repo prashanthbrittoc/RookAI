@@ -1,3 +1,10 @@
+/*
+Top mistakes viewer script (dev tool).
+Reads the saved analysis files for a chosen depth from the out folder
+(made by the batch analysis script) and prints each game's top mistakes
+for the user's colour as a table: move, label, evaluation loss and the engine's best move.
+*/
+
 import fs from 'fs'
 import { pickTopMistakes } from '../src/chess/classify.mjs'
 

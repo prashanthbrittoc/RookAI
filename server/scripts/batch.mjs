@@ -1,3 +1,8 @@
+/*
+runs Stockfish analysis on every PGN in /games and saves
+per-move results to /out as JSON. Used to test the analysis pipeline
+and benchmark how long different depths take.*/
+
 import fs from 'fs'
 import path from 'path'
 import { analyzeGame } from '../src/chess/analyze-game.mjs'

@@ -1,3 +1,13 @@
+/*
+LLM error handling.
+BadOutputError is thrown when Claude replies but the answer is unusable
+(e.g. not valid JSON, or it failed the checks). It keeps the tokens used,
+because failed attempts still cost money and need to be counted.
+classifyError sorts any error into a type and says whether retrying makes sense:
+network errors, rate limits (429) and server errors (5xx, including "overloaded") are retried;
+bad API keys (401/403), bad requests (other 4xx), bad output and unknown errors are not.
+*/
+
 import Anthropic from '@anthropic-ai/sdk';
 
 export class BadOutputError extends Error {

@@ -1,3 +1,16 @@
+/*
+Express error handler (the last middleware in the app).
+Catches any error thrown in a route and turns it into a clean JSON response
+in the same { error: { code, message } } shape every time:
+Zod validation errors → 400 with which field failed and why;
+HttpError and ChessComError → their own status code and message;
+invalid JSON in the request body → 400 BAD_JSON;
+body too large → 413 BODY_TOO_LARGE.
+Anything else is logged on the server and the client only sees a generic 500
+"Something went wrong", so internal details never leak.
+If a response has already started sending, it hands the error to Express's default handler.
+*/
+
 import { ZodError } from 'zod';
 import { HttpError } from '../utils/http-error.mjs';
 

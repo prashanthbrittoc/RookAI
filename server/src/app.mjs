@@ -1,3 +1,14 @@
+/*
+Express app setup.
+Creates the server app and wires everything in order:
+hides the "X-Powered-By: Express" header, reads JSON request bodies (max 10kb),
+and reads cookies so the login token can be found.
+Routes: GET /health (to check the server is up) and /auth (signup and login).
+Any unknown route gets a 404 NOT_FOUND JSON response.
+The error handler goes last so it catches errors from every route above it.
+The auth service is passed in, so tests can create the app with a fake one.
+*/
+
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { createAuthRouter } from './routes/auth.mjs';

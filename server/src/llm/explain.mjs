@@ -1,3 +1,18 @@
+/*
+Claude explanation for a single mistake.
+Turns one mistake into verified facts (board, played move, better move, opponent's reply,
+how much was lost, mistake type) and asks Claude for a short beginner-friendly explanation as JSON:
+a title, a 2-3 sentence explanation and a tip.
+The system prompt tells Claude to use only the given facts, never mention engine numbers,
+and adjust its wording to the player's level. Each mistake type (hung piece, missed mate, etc.)
+adds its own hint on how to explain it.
+Mistakes where the move played was already the best move are skipped.
+If Claude's reply isn't valid JSON or is missing a field, it tries once more. After 2 bad replies
+it throws a BadOutputError that still carries the tokens used.
+The Anthropic client is created once and reused, with 3 retries and a 30 second timeout.
+PROMPT_VERSION tags saved results, so changing the prompt doesn't reuse old cached explanations.
+*/
+
 import 'dotenv/config';
 import Anthropic from '@anthropic-ai/sdk';
 import { buildFacts } from './facts.mjs';

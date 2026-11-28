@@ -1,3 +1,10 @@
+/*
+Model comparison script (dev tool).
+Runs a few hand-picked mistakes from the fixtures file through both Haiku and Sonnet,
+then prints each model's explanation, token usage and cost side by side.
+Also flags any moves the AI mentions that aren't in the engine facts (possible hallucinations).
+*/
+
 import fs from 'fs';
 import { explainMistake } from '../src/llm/explain.mjs';
 import { findUnknownMoves } from '../src/llm/check.mjs';

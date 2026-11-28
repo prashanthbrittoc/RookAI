@@ -1,3 +1,9 @@
+/*
+Chess.com client test script (dev tool).
+Fetches a user's recent games from the Chess.com API, prints them as a table,
+then re-fetches the first game by its ID to check that lookup works.
+*/
+
 import { requireEnv } from '../src/config/env.mjs';
 import { createChessComClient } from '../src/services/chesscom.mjs';
 

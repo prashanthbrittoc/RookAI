@@ -1,3 +1,13 @@
+/*
+Auth routes (signup and login).
+POST /signup checks the email and password with Zod, creates the account,
+sets the login cookie with a signed token and returns the new user (201).
+POST /login checks the input, verifies the email and password,
+sets the login cookie and returns the user.
+Invalid input becomes a 400 error through the error handler.
+The actual signup and login logic lives in the auth service, which is passed in.
+*/
+
 import { Router } from 'express';
 import { asyncHandler } from '../utils/http-error.mjs';
 import { signupSchema, loginSchema } from '../validation/auth.mjs';

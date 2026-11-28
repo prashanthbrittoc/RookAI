@@ -1,3 +1,12 @@
+/*
+User store (database layer for accounts).
+findByEmail looks up a user by email and includes the password hash, for checking logins.
+create saves a new user. If the email is already taken, MongoDB's unique index rejects it
+(error code 11000) and this throws a DuplicateEmailError, so the signup route can reply "email already in use".
+Results are converted to plain objects (id, email, plan, passwordHash), so the rest of the app
+doesn't depend on Mongoose.
+*/
+
 import { User } from './models/User.mjs';
 
 export class DuplicateEmailError extends Error {}

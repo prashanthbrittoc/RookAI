@@ -1,3 +1,15 @@
+/*
+Explains all the mistakes in one game.
+Takes the game's top mistakes (capped at 5 to limit API cost per game) and asks Claude
+to explain them, with at most 3 requests running at once.
+One failed explanation doesn't break the rest. Failures are collected separately
+with their error type, and tokens spent on failed attempts are still added to the total.
+Skipped mistakes are left out.
+Returns the explanations, failures, total tokens, cost in USD, model, level and prompt version.
+summarizeGame counts how often each mistake theme appears and picks the most common one
+(e.g. "hanging pieces"), for a game summary.
+*/
+
 import { explainMistake, PROMPT_VERSION, DEFAULT_MODEL } from '../llm/explain.mjs';
 import { mapLimit } from '../utils/concurrency.mjs';
 import { classifyError } from './errors.mjs';

@@ -1,3 +1,14 @@
+/*
+Stockfish engine wrapper.
+Starts Stockfish as a separate process and talks to it with UCI text commands.
+Output is split into lines and passed to whichever listener is waiting.
+init sends "uci" and "isready" and waits for Stockfish to confirm it's ready.
+evaluate sets up a position from a FEN, searches to the given depth, and returns
+the best move plus the last score Stockfish reported (in centipawns or mate-in-N).
+quit shuts Stockfish down.
+Only one command can be waiting at a time, so evaluations must run one after another.
+*/
+
 import { spawn } from "child_process"
 
 export class Engine{

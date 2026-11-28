@@ -1,3 +1,14 @@
+/*
+Usage report queries (MongoDB aggregation).
+getUsageReport totals up the UsageEvent logs from a start date (all time by default)
+and returns three things:
+overall: total requests, cache hits, hit rate, money spent, money saved by the cache, tokens in and out;
+byDay: for each day and model, fresh runs, cache hits and spend, sorted by date;
+perFresh: average cost and average time of a fresh (non-cached) analysis.
+Returns null for overall and perFresh when there are no events yet.
+Used by the usage report script.
+*/
+
 import { UsageEvent } from '../db/models/UsageEvent.mjs';
 
 export async function getUsageReport({ since = new Date(0) } = {}) {

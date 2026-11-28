@@ -1,3 +1,13 @@
+/*
+GameAnalysis database model (MongoDB / Mongoose).
+Stores one finished analysis of a game so it can be reused instead of re-running
+Stockfish and Claude. The cacheKey is unique, so the same game with the same settings
+(colour, depth, level, model, prompt version) is never saved twice.
+Each record holds the move-by-move evaluations (for an eval graph), the top mistakes
+with FENs and best moves (for drawing arrows on the board), the AI explanations,
+plus the tokens used and cost. Timestamps record when it was created and updated.
+*/
+
 import mongoose from 'mongoose';
 
 const MoveSchema = new mongoose.Schema(

@@ -1,3 +1,10 @@
+/*
+Fixture builder script (dev tool).
+Analyses the first 6 PGN games with Stockfish, collects each game's top mistakes
+for the user's colour, and saves them to out/fixtures.json.
+The model comparison script uses these fixtures to test AI explanations.
+*/
+
 import fs from 'fs'
 import path from 'path'
 import { createEngine } from '../src/engine/create-engine.mjs'

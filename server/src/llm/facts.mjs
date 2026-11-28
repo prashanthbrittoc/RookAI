@@ -1,3 +1,17 @@
+/*
+Builds the verified facts Claude is allowed to use.
+buildFacts takes one mistake and works out, with chess.js: who played, the move number,
+the label, roughly how many pawns were lost, the move played, the better move, and the
+opponent's strongest reply. For each of those moves it records which piece moved, what it
+captured, and whether it gives check or checkmate. It also includes an ASCII board of the
+position before the move.
+describeMove plays a UCI move (e.g. g1f3) on a position and returns those details,
+or null if the move is missing or illegal.
+uciToSan converts a UCI move into normal notation (e.g. g1f3 → Nf3).
+themeOf picks the mistake type that decides which hint Claude gets, checked in this order:
+allowed mate, missed mate, hung piece, missed capture, opening (moves 1-8), blunder, general.
+*/
+
 import { Chess } from "chess.js"
 
 export function uciToSan(fen, uci)

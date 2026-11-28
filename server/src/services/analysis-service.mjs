@@ -1,3 +1,15 @@
+/*
+Main analysis service: get a game's analysis, from the cache or fresh.
+Checks the input first (PGN present and under 20,000 characters, colour "w" or "b", known level).
+Builds a cache key from the game, colour, depth, level, model and prompt version.
+If the same request is already running, it waits for that one instead of paying twice.
+Cache hit: returns the saved analysis and logs a usage event with the money saved.
+Cache miss: runs Stockfish, asks Claude to explain the top mistakes, logs the tokens and cost,
+and saves the result, but only if every explanation succeeded, so a partial result is never cached.
+If the cache lookup, the cache save or the usage logging fails, the user still gets their result.
+The database, engine and explainer are passed in (deps), so tests can swap them for fakes.
+*/
+
 import { gameHash, cacheKey, ANALYSIS_VERSION } from './cache-key.mjs';
 import { PROMPT_VERSION, DEFAULT_MODEL } from '../llm/explain.mjs';
 import { LEVEL_GUIDE } from '../llm/level.mjs';

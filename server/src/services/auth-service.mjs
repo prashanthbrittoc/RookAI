@@ -1,3 +1,16 @@
+/*
+Auth service (signup and login logic).
+signup hashes the password with bcrypt and creates the user. If the email is already registered,
+it throws a 409 EMAIL_TAKEN error.
+login looks up the user by email and checks the password against the stored hash.
+A wrong email and a wrong password both give the same 401 "Incorrect email or password",
+so nobody can tell which emails have accounts.
+When the email doesn't exist it still checks against a dummy hash, so both cases take
+about the same time and the response speed doesn't reveal anything either.
+Only id, email and plan are returned (publicUser), never the password hash.
+The user store and hash functions are passed in, so tests can use fakes.
+*/
+
 import { hashPassword, verifyPassword } from '../auth/password.mjs';
 import { DuplicateEmailError } from '../db/user-store.mjs';
 import { HttpError } from '../utils/http-error.mjs';

@@ -1,3 +1,10 @@
+i/*
+Usage report script (dev tool).
+Connects to MongoDB and prints a cost and usage summary for the last N days (0 = all time):
+total requests, cache hit rate, money spent and saved by the cache, tokens used,
+average cost and time per fresh analysis, plus a daily breakdown by model.
+*/
+
 import { requireEnv } from '../src/config/env.mjs';
 import { connectDb, disconnectDb } from '../src/db/connect.mjs';
 import { getUsageReport } from '../src/reports/usage-report.mjs';

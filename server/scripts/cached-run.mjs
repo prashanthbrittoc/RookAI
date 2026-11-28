@@ -1,3 +1,10 @@
+/*
+End-to-end analysis test script (dev tool).
+Runs one PGN through the full pipeline: cache check in MongoDB → Stockfish → Claude explanations → save.
+Prints whether it was a cache hit, how many explanations were made, tokens used and cost.
+Usage: node <script>.mjs <pgnFile> <w|b> [level=beginner]
+*/
+
 import fs from 'fs';
 import { connectDb, disconnectDb } from '../src/db/connect.mjs';
 import { GameAnalysis } from '../src/db/models/GameAnalysis.mjs';
