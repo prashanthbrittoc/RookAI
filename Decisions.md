@@ -72,3 +72,9 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Logout clears the cookie (matching path and flags). It cannot revoke a copied token: accepted limitation of the single-JWT design.
 - Origin check on POST/PUT/PATCH/DELETE: required because the production cookie is SameSite=None. Missing Origin is allowed (curl, tests, server-to-server); an empty allow-list blocks all browser POSTs (fail closed).
 - Auth is covered by Supertest against an injected in-memory store: no database needed.
+
+## 2026-11-30: CI and the games endpoint
+- GitHub Actions runs the server tests on every push. Tests need no secrets because the engine, Claude client, database and Chess.com fetch are all injected fakes.
+- GET /games/:username: requireAuth on the whole router, validated limit (max 30), username validated in the service. PGNs are stripped from the list; the server re-fetches a PGN by (id, archive) when analyzing.
+- Route tests use the real Chess.com client with a fake fetch, so error mapping is tested end to end.
+- Known gap: no per-user rate limit on this route yet (planned with the rate-limit work).

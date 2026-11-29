@@ -14,8 +14,9 @@ import cookieParser from 'cookie-parser';
 import { createAuthRouter } from './routes/auth.mjs';
 import { errorHandler } from './middleware/error-handler.mjs';
 import { parseOrigins, originCheck } from './middleware/origin-check.mjs';
+import { createGamesRouter } from './routes/games.mjs';
 
-export function createApp({ auth, allowedOrigins = parseOrigins(process.env.CLIENT_ORIGINS) }) {
+export function createApp({ auth, chesscom, allowedOrigins = parseOrigins(process.env.CLIENT_ORIGINS) }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '10kb' }));
@@ -24,6 +25,7 @@ export function createApp({ auth, allowedOrigins = parseOrigins(process.env.CLIE
 
   app.get('/health', (req, res) => res.json({ ok: true }));
   app.use('/auth', createAuthRouter({ auth }));
+  app.use('/games', createGamesRouter({ chesscom }));
 
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use(errorHandler);

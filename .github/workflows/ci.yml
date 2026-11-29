@@ -1,3 +1,11 @@
+# CI (GitHub Actions)
+# Runs the server tests automatically on every push to main and on every pull request.
+# Uses a fresh Ubuntu machine, checks out the code, installs Node 24,
+# installs the exact dependencies from server/package-lock.json (npm ci),
+# then runs npm test inside the server folder.
+# npm packages are cached between runs, so installs are faster.
+# If any test fails, GitHub marks the commit or PR with a red x
+
 name: CI
 
 on:
