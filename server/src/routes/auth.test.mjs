@@ -12,7 +12,7 @@ function makeApp() {
   const db = new Map();
   const users = {
     findByEmail: async (e) => db.get(e) ?? null,
-    findById: async (id) => [...db.valueßßs()].find((u) => u.id === id) ?? null,
+    findById: async (id) => [...db.values()].find((u) => u.id === id) ?? null,
     create: async ({ email, passwordHash }) => {
       if (db.has(email)) throw new DuplicateEmailError();
       const u = { id: String(db.size + 1), email, plan: 'free', passwordHash };
