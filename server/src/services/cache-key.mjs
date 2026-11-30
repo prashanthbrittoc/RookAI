@@ -12,6 +12,7 @@ so old cached results stop matching and get re-analysed.
 
 import crypto from 'crypto';
 import { Chess } from 'chess.js';
+import { HttpError } from '../utils/http-error.mjs';
 
 // Bump when thresholds, filters or engine settings change, so old results stop matching
 export const ANALYSIS_VERSION = 'a1';
@@ -24,7 +25,7 @@ export function gameHash(pgn) {
   try {
     chess.loadPgn(pgn);
   } catch {
-    throw new Error('Invalid PGN');
+    throw new HttpError(422, 'GAME_NOT_ANALYZABLE', 'Invalid PGN');
   }
   const moves = chess.history();
   if (moves.length === 0) throw new Error('Invalid PGN');

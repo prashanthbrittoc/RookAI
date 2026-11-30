@@ -20,7 +20,7 @@ process.env.JWT_SECRET = 'x'.repeat(40);
 export const ALLOWED = 'http://localhost:5173';
 export const creds = { email: 'a@b.com', password: 'supersecret1' };
 
-export function makeTestApp({ chesscom } = {}) {
+export function makeTestApp({ chesscom, analyses } = {}) {
   const db = new Map();
   const users = {
     findByEmail: async (e) => db.get(e) ?? null,
@@ -33,7 +33,7 @@ export function makeTestApp({ chesscom } = {}) {
     },
   };
   const auth = createAuthService({ users, hash: async (p) => `h:${p}`, verify: async (p, h) => h === `h:${p}` });
-  return createApp({ auth, chesscom, allowedOrigins: [ALLOWED] });
+  return createApp({ auth, chesscom, analyses, allowedOrigins: [ALLOWED] });
 }
 
 export async function loggedInAgent(app) {

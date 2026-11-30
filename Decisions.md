@@ -78,3 +78,11 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - GET /games/:username: requireAuth on the whole router, validated limit (max 30), username validated in the service. PGNs are stripped from the list; the server re-fetches a PGN by (id, archive) when analyzing.
 - Route tests use the real Chess.com client with a fake fetch, so error mapping is tested end to end.
 - Known gap: no per-user rate limit on this route yet (planned with the rate-limit work).
+
+## 2026-11-31: Analyze endpoint
+- Client sends (username, gameId, archive); the server fetches the PGN, takes the color from the player's side and derives the level from their rating. Clients cannot choose options that change cost or cache fragmentation.
+- Analysis ID = cache key (stable, unguessable, shared across users; becomes the job ID in Week 4).
+- Response omits cost, tokens and internal versions.
+- A fresh Stockfish engine per analysis behind a concurrency limiter (max 2): Engine handles one query at a time, and unlimited parallel engines would exhaust CPU.
+- Partial results (some explanations failed) are returned with partial:true and not cached.
+- Known limit: the request is synchronous and takes s on a miss; Week 4 moves it to a background job.

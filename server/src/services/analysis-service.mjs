@@ -13,6 +13,7 @@ The database, engine and explainer are passed in (deps), so tests can swap them 
 import { gameHash, cacheKey, ANALYSIS_VERSION } from './cache-key.mjs';
 import { PROMPT_VERSION, DEFAULT_MODEL } from '../llm/explain.mjs';
 import { LEVEL_GUIDE } from '../llm/level.mjs';
+import { HttpError } from '../utils/http-error.mjs';
 
 const colors = ['w','b']
 const max_pgn_chars = 20_000
@@ -30,7 +31,7 @@ export async function getOrCreateAnalysis(
   deps
 ) {
 
-  if (typeof pgn !== 'string' || !pgn.trim()) throw new Error('Invalid PGN');
+  if (typeof pgn !== 'string' || !pgn.trim()) throw new HttpError(422, 'GAME_NOT_ANALYZABLE', 'Invalid PGN');
   if (pgn.length > max_pgn_chars) throw new Error('PGN too large');
   if (!colors.includes(color)) throw new Error('color must be "w" or "b"');
   if (!(level in LEVEL_GUIDE)) throw new Error(`unknown level: ${level}`);

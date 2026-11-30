@@ -26,3 +26,25 @@ export async function mapLimit(items, limit, fn) {
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return results;
 }
+
+/*
+Concurrency limiter (a simple queue).
+createLimiter(max) returns a function that runs async jobs with at most `max` running at once.
+Extra jobs wait in a queue and start in order as soon as a running job finishes.
+Each call returns a promise that resolves or rejects with that job's own result,
+so the caller just awaits it as if it ran directly.
+Used to make sure only one analysis uses the Stockfish engine at a time
+(createLimiter(1)), so two users' games never get mixed up.
+*/
+
+export function createLimiter(max) {
+  let active = 0;
+  const queue = [];
+  const next = () => {
+    if (active >= max || queue.length === 0) return;
+    active++;
+    const { fn, resolve, reject } = queue.shift();
+    Promise.resolve().then(fn).then(resolve, reject).finally(() => { active--; next(); });
+  };
+  return (fn) => new Promise((resolve, reject) => { queue.push({ fn, resolve, reject }); next(); });
+}
