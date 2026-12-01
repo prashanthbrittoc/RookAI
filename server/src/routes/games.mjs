@@ -7,9 +7,9 @@ const querySchema = z.object({
   limit: z.coerce.number().int().min(1).max(30).default(20),
 });
 
-export function createGamesRouter({ chesscom }) {
+export function createGamesRouter({ chesscom, limiters}) {
   const r = Router();
-  r.use(requireAuth);
+  r.use(requireAuth, limiters.games);
 
   r.get('/:username', asyncHandler(async (req, res) => {
     const { limit } = querySchema.parse(req.query);

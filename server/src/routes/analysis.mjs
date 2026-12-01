@@ -29,12 +29,12 @@ export function toPublicAnalysis(doc) {
   };
 }
 
-export function createAnalysisRouter({ chesscom, analyses }) {
+export function createAnalysisRouter({ chesscom, analyses, limiters }) {
   const r = Router();
   // requireAuth is per route, not r.use(): this router sits at the app root, so r.use would also
   // run for unknown URLs and turn their 404 into a 401.
 
-  r.post('/analyze', requireAuth, asyncHandler(async (req, res) => {
+  r.post('/analyze', requireAuth, limiters.analyze, asyncHandler(async (req, res) => {
     const { username, gameId, archive } = analyzeSchema.parse(req.body);
 
     const game = await chesscom.getGameById(username, gameId, archive); // the server fetches the PGN

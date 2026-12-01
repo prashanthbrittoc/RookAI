@@ -20,7 +20,14 @@ process.env.JWT_SECRET = 'x'.repeat(40);
 export const ALLOWED = 'http://localhost:5173';
 export const creds = { email: 'a@b.com', password: 'supersecret1' };
 
-export function makeTestApp({ chesscom, analyses } = {}) {
+export const creds2 = { email: 'c@d.com', password: 'supersecret2' };
+
+export const TEST_LIMITS = {
+  login: { windowMs: 60_000, limit: 1000 }, signup: { windowMs: 60_000, limit: 1000 },
+  games: { windowMs: 60_000, limit: 1000 }, analyze: { windowMs: 60_000, limit: 1000 },
+};
+
+export function makeTestApp({ chesscom, analyses, limits = TEST_LIMITS } = {}) {
   const db = new Map();
   const users = {
     findByEmail: async (e) => db.get(e) ?? null,
@@ -33,11 +40,12 @@ export function makeTestApp({ chesscom, analyses } = {}) {
     },
   };
   const auth = createAuthService({ users, hash: async (p) => `h:${p}`, verify: async (p, h) => h === `h:${p}` });
-  return createApp({ auth, chesscom, analyses, allowedOrigins: [ALLOWED] });
+  return createApp({ auth, chesscom, analyses, allowedOrigins: [ALLOWED], limits});
 }
 
-export async function loggedInAgent(app) {
+export async function loggedInAgent(app, c = creds) {
   const agent = request.agent(app);
-  await agent.post('/auth/signup').send(creds).expect(201);
+  await agent.post('/auth/signup').send(c).expect(201);
   return agent;
 }
+

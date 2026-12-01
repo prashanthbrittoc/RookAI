@@ -16,18 +16,37 @@ import { errorHandler } from './middleware/error-handler.mjs';
 import { parseOrigins, originCheck } from './middleware/origin-check.mjs';
 import { createGamesRouter } from './routes/games.mjs';
 import { createAnalysisRouter } from './routes/analysis.mjs';
+import helmet from 'helmet';
+import cors from 'cors';
+import { DEFAULT_LIMITS } from './config/limits.mjs';
+import { createRateLimiters } from './middleware/rate-limits.mjs';
+import "dotenv/config"
 
-export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrigins(process.env.CLIENT_ORIGINS) }) {
+export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrigins(process.env.CLIENT_ORIGINS), limits = DEFAULT_LIMITS }) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', Number(process.env.TRUST_PROXY || 0));
+
+  app.use(helmet());
+  app.use(cors({
+    origin: allowedOrigins,          // the same list as the Origin check; an empty list allows nobody
+    credentials: true,
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type'],
+    maxAge: 600,                     // browsers may cache the preflight answer for 10 minutes
+  }));
+  app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
   app.use(originCheck(allowedOrigins))
 
+  const limiters = createRateLimiters(limits)
+
   app.get('/health', (req, res) => res.json({ ok: true }));
-  app.use('/auth', createAuthRouter({ auth }));
-  app.use('/games', createGamesRouter({ chesscom }));
-  app.use(createAnalysisRouter({ chesscom, analyses }));
+  app.use('/auth', createAuthRouter({ auth, limiters }));
+  app.use('/games', createGamesRouter({ chesscom, limiters }));
+  app.use(createAnalysisRouter({ chesscom, analyses, limiters }));
 
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use(errorHandler);

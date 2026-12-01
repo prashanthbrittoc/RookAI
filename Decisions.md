@@ -79,10 +79,18 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Route tests use the real Chess.com client with a fake fetch, so error mapping is tested end to end.
 - Known gap: no per-user rate limit on this route yet (planned with the rate-limit work).
 
-## 2026-11-31: Analyze endpoint
+## 2026-12-10: Analyze endpoint
 - Client sends (username, gameId, archive); the server fetches the PGN, takes the color from the player's side and derives the level from their rating. Clients cannot choose options that change cost or cache fragmentation.
 - Analysis ID = cache key (stable, unguessable, shared across users; becomes the job ID in Week 4).
 - Response omits cost, tokens and internal versions.
 - A fresh Stockfish engine per analysis behind a concurrency limiter (max 2): Engine handles one query at a time, and unlimited parallel engines would exhaust CPU.
 - Partial results (some explanations failed) are returned with partial:true and not cached.
 - Known limit: the request is synchronous and takes s on a miss; Week 4 moves it to a background job.
+
+## 2026-12-02: API hardening
+- helmet for security headers; no-store on all API responses (personal data).
+- CORS: exact-origin allow-list shared with the Origin check, credentials on, never a wildcard. CORS protects browser users only; requireAuth and the Origin check still guard the API itself.
+- Rate limits: login (failed attempts only) and signup per IP; games and analyze per user (after requireAuth). Custom error code TOO_MANY_REQUESTS so it isn't confused with Chess.com's RATE_LIMITED.
+- trust proxy configurable (TRUST_PROXY=1 behind Railway), else all users share one bucket.
+- Counters are in-memory: fine for one instance; multi-instance needs a shared store (Redis).
+- Validation audit: every route input is schema-checked; error responses return field paths and messages, never submitted values.
