@@ -27,7 +27,7 @@ async function record(deps, evt) {
 }
 
 export async function getOrCreateAnalysis(
-  { pgn, color, level = 'beginner', depth = DEFAULT_DEPTH, model = DEFAULT_MODEL },
+  { pgn, color, level = 'beginner', depth = DEFAULT_DEPTH, model = DEFAULT_MODEL, userId },
   deps
 ) {
 
@@ -47,12 +47,14 @@ export async function getOrCreateAnalysis(
     
     const started = Date.now()
 
+    await deps.guard?.({ userId });
+
     // The cache is an optimization: if it is down, carry on as a miss
     try {
       const hit = await store.find(key);
       if (hit) {
         await record(deps, {
-          cacheKey: key, cached: true, model, level, promptVersion: PROMPT_VERSION,
+          cacheKey: key, cached: true, model, level, promptVersion: PROMPT_VERSION, userId,
           costUsd: 0,                      
           savedUsd: hit.costUsd ?? 0,
           durationMs: Date.now() - started,
@@ -68,7 +70,8 @@ export async function getOrCreateAnalysis(
 
     await record(deps, {
       cached: false,     
-      model,                
+      model,   
+      userId,             
       inputTokens: exp.usage.input_tokens,
       outputTokens: exp.usage.output_tokens,
       costUsd: exp.costUsd ?? 0,         // what we actually paid

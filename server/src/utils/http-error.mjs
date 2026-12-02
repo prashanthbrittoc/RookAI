@@ -9,11 +9,12 @@ Express 4 needs this. Express 5 does it automatically, so it's harmless there.
 */
 
 export class HttpError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, details) {
     super(message);
     this.name = 'HttpError';
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 

@@ -29,7 +29,7 @@ export function errorHandler(err, req, res, next) {
   // HttpError and ChessComError both carry code + status
   const status = err.status ?? err.httpStatus ?? 500;
   if (err instanceof HttpError || err.name === 'ChessComError') {
-    return res.status(status).json({ error: { code: err.code, message: err.message } });
+    return res.status(status).json({error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) },});
   }
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: { code: 'BAD_JSON', message: 'Request body is not valid JSON' } });

@@ -15,6 +15,8 @@ import { explainGame } from '../src/llm/explain-game.mjs';
 import { getOrCreateAnalysis } from '../src/services/analysis-service.mjs';
 import { requireEnv } from '../src/config/env.mjs';
 import { recordUsageEvent } from '../src/db/analysis-store.mjs';
+import { mongoUsageStore } from './db/usage-store.mjs';
+import { createQuotaService } from './services/quota-service.mjs';
 
 requireEnv('MONGODB_URI','ANTHROPIC_API_KEY')
 
@@ -23,6 +25,12 @@ const pgn = fs.readFileSync(PGN_FILE, 'utf8');
 
 await connectDb();
 await GameAnalysis.init();
+
+const quota = createQuotaService({
+  usage: mongoUsageStore,
+  weeklyLimit: Number(process.env.FREE_WEEKLY_LIMIT || 5),
+  globalDailyLimit: Number(process.env.GLOBAL_DAILY_LIMIT || 100),
+});
 
 let engine; // created only if we actually need it
 const deps = {
@@ -33,6 +41,7 @@ const deps = {
   },
   explain: explainGame,
   recordEvent: recordUsageEvent,
+  guard: quota.guard
 };
 
 console.time('total');

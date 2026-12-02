@@ -10,6 +10,7 @@ import mongoose from 'mongoose';
 
 const UsageEventSchema = new mongoose.Schema(
   {
+    userId: { type: String, index: true },
     cacheKey: String,
     cached: { type: Boolean, required: true },
     model: String,
@@ -25,5 +26,7 @@ const UsageEventSchema = new mongoose.Schema(
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 UsageEventSchema.index({ createdAt: 1 });
+UsageEventSchema.index({ userId: 1, createdAt: -1 });
+UsageEventSchema.index({ cached: 1, createdAt: 1 });
 
 export const UsageEvent = mongoose.model('UsageEvent', UsageEventSchema);
