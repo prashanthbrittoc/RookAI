@@ -14,6 +14,8 @@ import { explainGame } from '../llm/explain-game.mjs';
 import { mongoStore, recordUsageEvent } from '../db/analysis-store.mjs';
 import { createLimiter } from '../utils/concurrency.mjs';
 
+const ANALYSIS_TIMEOUT_MS = Number(process.env.ANALYSIS_TIMEOUT_MS || 180_000);
+
 export function createAnalysisDeps({ maxConcurrent = 2 } = {}) {
   const limit = createLimiter(maxConcurrent);
   return {
@@ -21,9 +23,11 @@ export function createAnalysisDeps({ maxConcurrent = 2 } = {}) {
     analyze: (pgn, opts) =>
       limit(async () => {
         const engine = await createEngine();      // a fresh engine per analysis: no shared state to corrupt
+        const timer = setTimeout(() => engine.kill(), ANALYSIS_TIMEOUT_MS);
         try {
           return await analyzeGame(engine, pgn, opts);
         } finally {
+          clearTimeout(timer);
           engine.quit();
         }
       }),

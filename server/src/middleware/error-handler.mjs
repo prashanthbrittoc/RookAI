@@ -26,6 +26,12 @@ export function errorHandler(err, req, res, next) {
       },
     });
   }
+
+  if (err.name === 'EngineError') {
+  console.error(err);
+    return res.status(503).json({ error: { code: 'ENGINE_FAILED', message: 'The analysis engine failed. Please try again.' } });
+  }
+  
   // HttpError and ChessComError both carry code + status
   const status = err.status ?? err.httpStatus ?? 500;
   if (err instanceof HttpError || err.name === 'ChessComError') {

@@ -8,7 +8,7 @@ Builds the app with the real database-backed auth service and starts listening o
 */
 
 import { requireEnv } from './config/env.mjs';
-import { connectDb } from './db/connect.mjs';
+import { connectDb, disconnectDb } from './db/connect.mjs';
 import { User } from './db/models/User.mjs';
 import { mongoUserStore } from './db/user-store.mjs';
 import { createAuthService } from './services/auth-service.mjs';
@@ -21,11 +21,23 @@ import { GameAnalysis } from './db/models/GameAnalysis.mjs';
 import { UsageEvent } from './db/models/UsageEvent.mjs';
 import { mongoUsageStore } from './db/usage-store.mjs';
 import { createQuotaService } from './services/quota-service.mjs';
+import { createEngine } from './engine/create-engine.mjs';
 
 requireEnv('MONGODB_URI', 'JWT_SECRET');
 if (process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
 
+async function checkEngine() {
+  const engine = await createEngine();
+  try {
+    const r = await engine.evaluate('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', 8);
+    console.log('Stockfish OK, best move', r.bestMove);
+  } finally {
+    engine.quit();
+  }
+}
+
 await connectDb();
+await checkEngine();
 await User.init(); // make sure the unique email index exists
 await GameAnalysis.init()
 await UsageEvent.init(); 
@@ -44,3 +56,11 @@ const analyses = {
 const app = createApp({ auth: createAuthService({ users: mongoUserStore }), chesscom: createChessComClient(), analyses, quota });
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`RookAI API on http://localhost:${port}`));
+
+function shutdown(signal) {
+  console.log(`${signal} received, shutting down`);
+  server.close(async () => { await disconnectDb(); process.exit(0); });
+  setTimeout(() => process.exit(1), 10_000).unref();   // don't hang forever on a slow request
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
