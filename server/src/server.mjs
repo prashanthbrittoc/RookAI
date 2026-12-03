@@ -18,6 +18,9 @@ import { getOrCreateAnalysis } from './services/analysis-service.mjs';
 import { createAnalysisDeps } from './services/analysis-deps.mjs';
 import { mongoStore } from './db/analysis-store.mjs';
 import { GameAnalysis } from './db/models/GameAnalysis.mjs';
+import { UsageEvent } from './db/models/UsageEvent.mjs';
+import { mongoUsageStore } from './db/usage-store.mjs';
+import { createQuotaService } from './services/quota-service.mjs';
 
 requireEnv('MONGODB_URI', 'JWT_SECRET');
 if (process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
@@ -25,12 +28,19 @@ if (process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must be at l
 await connectDb();
 await User.init(); // make sure the unique email index exists
 await GameAnalysis.init()
-const deps = createAnalysisDeps();
+await UsageEvent.init(); 
+
+const quota = createQuotaService({
+  usage: mongoUsageStore,
+  weeklyLimit: Number(process.env.FREE_WEEKLY_LIMIT || 5),
+  globalDailyLimit: Number(process.env.GLOBAL_DAILY_LIMIT || 100),
+});
+const deps = {...createAnalysisDeps(), guard: quota.guard};
 const analyses = {
   analyze: (input) => getOrCreateAnalysis(input, deps),
   find: (key) => mongoStore.find(key),
 };
 
-const app = createApp({ auth: createAuthService({ users: mongoUserStore }), chesscom: createChessComClient(), analyses });
+const app = createApp({ auth: createAuthService({ users: mongoUserStore }), chesscom: createChessComClient(), analyses, quota });
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`RookAI API on http://localhost:${port}`));

@@ -47,8 +47,6 @@ export async function getOrCreateAnalysis(
     
     const started = Date.now()
 
-    await deps.guard?.({ userId });
-
     // The cache is an optimization: if it is down, carry on as a miss
     try {
       const hit = await store.find(key);
@@ -64,6 +62,8 @@ export async function getOrCreateAnalysis(
     } catch (e) {
       console.log('cache lookup failed:', e.message);
     }
+
+    await deps.guard?.({ userId });
 
     const { moves, topMistakes } = await analyze(pgn, { depth, color });
     const exp = await explain(topMistakes, { level, model });

@@ -22,7 +22,7 @@ import { DEFAULT_LIMITS } from './config/limits.mjs';
 import { createRateLimiters } from './middleware/rate-limits.mjs';
 import "dotenv/config"
 
-export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrigins(process.env.CLIENT_ORIGINS), limits = DEFAULT_LIMITS }) {
+export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrigins(process.env.CLIENT_ORIGINS), limits = DEFAULT_LIMITS, quota }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', Number(process.env.TRUST_PROXY || 0));
@@ -46,7 +46,7 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
   app.get('/health', (req, res) => res.json({ ok: true }));
   app.use('/auth', createAuthRouter({ auth, limiters }));
   app.use('/games', createGamesRouter({ chesscom, limiters }));
-  app.use(createAnalysisRouter({ chesscom, analyses, limiters }));
+  app.use(createAnalysisRouter({ chesscom, analyses, limiters, quota }));
 
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use(errorHandler);

@@ -27,7 +27,9 @@ export const TEST_LIMITS = {
   games: { windowMs: 60_000, limit: 1000 }, analyze: { windowMs: 60_000, limit: 1000 },
 };
 
-export function makeTestApp({ chesscom, analyses, limits = TEST_LIMITS } = {}) {
+const defaultQuota = { status: async () => ({ limit: 5, used: 0, remaining: 5, resetsAt: null }) };
+
+export function makeTestApp({ chesscom, analyses, limits = TEST_LIMITS, quota = defaultQuota } = {}) {
   const db = new Map();
   const users = {
     findByEmail: async (e) => db.get(e) ?? null,
@@ -40,7 +42,7 @@ export function makeTestApp({ chesscom, analyses, limits = TEST_LIMITS } = {}) {
     },
   };
   const auth = createAuthService({ users, hash: async (p) => `h:${p}`, verify: async (p, h) => h === `h:${p}` });
-  return createApp({ auth, chesscom, analyses, allowedOrigins: [ALLOWED], limits});
+  return createApp({ auth, chesscom, analyses, allowedOrigins: [ALLOWED], limits, quota});
 }
 
 export async function loggedInAgent(app, c = creds) {

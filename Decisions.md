@@ -94,3 +94,11 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - trust proxy configurable (TRUST_PROXY=1 behind Railway), else all users share one bucket.
 - Counters are in-memory: fine for one instance; multi-instance needs a shared store (Redis).
 - Validation audit: every route input is schema-checked; error responses return field paths and messages, never submitted values.
+
+## 2026-12-03: Free-tier quota and cost protection
+- Per-user limit on fresh, complete analyses in a rolling 7-day window; cache hits and failed runs are free for the user. Exact reset time is returned with the 429.
+- Global daily ceiling on all fresh runs (kill switch against signup farming); returns 503.
+- Order: cache lookup first, quota check only on a miss, before any paid work. Injected as a guard so the service stays testable.
+- Cache lookup fails open (optimization); quota check fails closed (cost control).
+- userId is stored on usage events but excluded from the cache key, so results are shared across users.
+- Known limit: count-then-act race lets one user overshoot by 1-2 under simultaneous requests; mitigated by rate limits and the concurrency limiter.

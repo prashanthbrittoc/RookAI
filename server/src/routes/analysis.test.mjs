@@ -35,7 +35,7 @@ describe('POST /analyze', () => {
   test('happy path: the server supplies pgn, color and level', async () => {
     const { app, calls } = setup();
     const res = await (await loggedInAgent(app)).post('/analyze').send(body).expect(200);
-    expect(calls).toEqual([{ pgn: '1. e4 e5', color: 'w', level: 'beginner' }]);
+    expect(calls).toEqual([{ pgn: '1. e4 e5', color: 'w', level: 'beginner', userId: '1' }]);
     expect(res.body).toMatchObject({ id: KEY, cached: false, partial: false });
     expect(res.body.game).toMatchObject({ opponent: 'rival', myRating: 650 });
     expect(res.body.game.pgn).toBeUndefined();
@@ -112,4 +112,26 @@ describe('GET /analysis/:id', () => {
     const res = await request(setup().app).get('/nope');
     expect([res.status, res.body.error.code]).toEqual([404, 'NOT_FOUND']);
   });
+});
+
+test('the response includes the remaining quota', async () => {
+  const res = await (await loggedInAgent(setup().app)).post('/analyze').send(body);
+  expect(res.body.quota).toEqual({ limit: 5, used: 0, remaining: 5, resetsAt: null });
+});
+
+test('QUOTA_EXCEEDED comes back as 429 with the reset time', async () => {
+  const analyze = async () => { throw new HttpError(429, 'QUOTA_EXCEEDED', 'used up', { limit: 5, resetsAt: '2026-12-09T00:00:00.000Z' }); };
+  const res = await (await loggedInAgent(setup({ analyze }).app)).post('/analyze').send(body);
+  expect([res.status, res.body.error.code]).toEqual([429, 'QUOTA_EXCEEDED']);
+  expect(res.body.error.details.resetsAt).toBe('2026-12-09T00:00:00.000Z');
+});
+
+test('GET /usage requires login and reports the caller\'s quota', async () => {
+  const seen = [];
+  const quota = { status: async (id) => { seen.push(id); return { limit: 5, used: 2, remaining: 3, resetsAt: null }; } };
+  const app = makeTestApp({ chesscom: {}, analyses: {}, quota });
+  expect((await request(app).get('/usage')).status).toBe(401);
+  const res = await (await loggedInAgent(app)).get('/usage').expect(200);
+  expect(res.body.quota.remaining).toBe(3);
+  expect(seen).toEqual(['1']);
 });

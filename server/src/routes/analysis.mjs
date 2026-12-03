@@ -29,7 +29,7 @@ export function toPublicAnalysis(doc) {
   };
 }
 
-export function createAnalysisRouter({ chesscom, analyses, limiters }) {
+export function createAnalysisRouter({ chesscom, analyses, quota, limiters }) {
   const r = Router();
   // requireAuth is per route, not r.use(): this router sits at the app root, so r.use would also
   // run for unknown URLs and turn their 404 into a 401.
@@ -39,7 +39,7 @@ export function createAnalysisRouter({ chesscom, analyses, limiters }) {
 
     const game = await chesscom.getGameById(username, gameId, archive); // the server fetches the PGN
     const level = levelBand(game.myRating);                             // the server decides the level
-    const result = await analyses.analyze({ pgn: game.pgn, color: game.color, level });
+    const result = await analyses.analyze({ pgn: game.pgn, color: game.color, level, userId: req.user.id });
 
     const { pgn, url, ...gameInfo } = game;
     res.json({
@@ -49,6 +49,7 @@ export function createAnalysisRouter({ chesscom, analyses, limiters }) {
       failures: result.failures.map(({ ply, kind }) => ({ ply, kind })),
       game: gameInfo,
       analysis: toPublicAnalysis(result.analysis),
+      quota: await quota?.status(req.user.id)
     });
   }));
 
@@ -58,6 +59,10 @@ export function createAnalysisRouter({ chesscom, analyses, limiters }) {
     const doc = await analyses.find(req.params.id);
     if (!doc) throw notFound;
     res.json({ analysis: toPublicAnalysis(doc) });
+  }));
+
+  r.get('/usage', requireAuth, limiters.games, asyncHandler(async (req, res) => {
+    res.json({ quota: await quota.status(req.user.id) });
   }));
 
   return r;

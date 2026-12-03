@@ -113,3 +113,36 @@ describe('input validation', () => {
     expect(deps.calls.explain).toBe(0);   // no paid Claude call
   });
 });
+
+test('guard runs on a miss, before any work, and never on a hit', async () => {
+  const d = makeDeps();
+  const order = [];
+  d.guard = async ({ userId }) => { order.push(`guard:${userId}`); };
+  const origAnalyze = d.analyze;
+  d.analyze = async (...a) => { order.push('analyze'); return origAnalyze(...a); };
+
+  await getOrCreateAnalysis({ pgn: PGN, color: 'w', userId: 'u1' }, d);   // miss
+  await getOrCreateAnalysis({ pgn: PGN, color: 'w', userId: 'u1' }, d);   // hit
+  expect(order).toEqual(['guard:u1', 'analyze']);
+});
+
+test('a refused guard stops everything: no analysis, no explanation, no save, no event', async () => {
+  const d = makeDeps();
+  const events = [];
+  d.recordEvent = async (e) => events.push(e);
+  d.guard = async () => { throw Object.assign(new Error('over quota'), { status: 429, code: 'QUOTA_EXCEEDED' }); };
+  await expect(getOrCreateAnalysis({ pgn: PGN, color: 'w', userId: 'u1' }, d)).rejects.toMatchObject({ code: 'QUOTA_EXCEEDED' });
+  expect(d.calls).toEqual({ analyze: 0, explain: 0 });
+  expect(d.db.size).toBe(0);
+  expect(events).toHaveLength(0);
+});
+
+test('userId is recorded on events but is not part of the cache key', async () => {
+  const d = makeDeps();
+  const events = [];
+  d.recordEvent = async (e) => events.push(e);
+  await getOrCreateAnalysis({ pgn: PGN, color: 'w', userId: 'u1' }, d);
+  const second = await getOrCreateAnalysis({ pgn: PGN, color: 'w', userId: 'u2' }, d);
+  expect(second.cached).toBe(true);                 // a different user still hits the same cache entry
+  expect(events.map((e) => [e.userId, e.cached])).toEqual([['u1', false], ['u2', true]]);
+});
