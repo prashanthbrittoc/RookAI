@@ -102,3 +102,11 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Cache lookup fails open (optimization); quota check fails closed (cost control).
 - userId is stored on usage events but excluded from the cache key, so results are shared across users.
 - Known limit: count-then-act race lets one user overshoot by 1-2 under simultaneous requests; mitigated by rate limits and the concurrency limiter.
+
+## 2026-12-4 First deploy (Railway, native Stockfish)
+- Docker image with apt-installed Stockfish (native, not WASM); ENGINE_CMD points at /usr/games/stockfish.
+- Boot self-test runs a real evaluation, so a broken engine fails the deploy instead of the first user.
+- Engine hardening: a dead or missing process rejects pending calls (EngineError -> 503 ENGINE_FAILED); previously it would hang the request, leak a concurrency slot, or crash the API. Per-analysis timeout kills a runaway engine.
+- Graceful shutdown on SIGTERM (Railway redeploys).
+- Production uses a separate database (rookai_prod), a separate JWT secret and a separate Anthropic key with its own spend limit.
+- TRUST_PROXY=2 so rate limits key on the real client IP (verified from a second network).
