@@ -110,3 +110,11 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Graceful shutdown on SIGTERM (Railway redeploys).
 - Production uses a separate database (rookai_prod), a separate JWT secret and a separate Anthropic key with its own spend limit.
 - TRUST_PROXY=2 so rate limits key on the real client IP (verified from a second network).
+
+## 2026-12-5: Async analysis with BullMQ
+- POST /analyze answers from the cache instantly (200), joins a running job, or enqueues a new one (202). The request never waits on Stockfish or Claude.
+- Job ID = cache key: BullMQ ignores a second add with the same ID, so duplicate requests (even from different users) share one job and one bill.
+- A finished-but-uncached job (partial or failed) is removed before re-enqueueing; otherwise dedupe would point users at a result that doesn't exist.
+- The quota check runs at enqueue time and counts queued jobs, because with a queue the usage event is only written on completion (otherwise a user could enqueue past their limit).
+- Worker is embedded in the API behind RUN_WORKER; the same code runs as a separate service by flipping the flag. Worker concurrency (2) bounds parallel Stockfish processes.
+- Worker deps carry no guard: quota is enforced once, where the user can be told immediately.
