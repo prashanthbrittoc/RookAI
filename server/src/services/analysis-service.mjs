@@ -26,19 +26,22 @@ async function record(deps, evt) {
   catch (e) { console.log('usage event failed:', e.message); } // never break a request for bookkeeping
 }
 
-export async function getOrCreateAnalysis(
-  { pgn, color, level = 'beginner', depth = DEFAULT_DEPTH, model = DEFAULT_MODEL, userId },
-  deps
-) {
-
+export function analysisKeyFor({ pgn, color, level = 'beginner', depth = DEFAULT_DEPTH, model = DEFAULT_MODEL }) {
   if (typeof pgn !== 'string' || !pgn.trim()) throw new HttpError(422, 'GAME_NOT_ANALYZABLE', 'Invalid PGN');
   if (pgn.length > max_pgn_chars) throw new Error('PGN too large');
   if (!colors.includes(color)) throw new Error('color must be "w" or "b"');
   if (!(level in LEVEL_GUIDE)) throw new Error(`unknown level: ${level}`);
-  
-  const { store, analyze, explain} = deps
+
   const gh = gameHash(pgn);
-  const key = cacheKey({ gameHash: gh, color, depth, level, model, promptVersion: PROMPT_VERSION });
+  return { key: cacheKey({ gameHash: gh, color, depth, level, model, promptVersion: PROMPT_VERSION }), gameHash: gh };
+}
+
+export async function getOrCreateAnalysis(
+  { pgn, color, level = 'beginner', depth = DEFAULT_DEPTH, model = DEFAULT_MODEL, userId },
+    deps
+  ) {
+  const { store, analyze, explain } = deps;
+  const { key, gameHash: gh } = analysisKeyFor({ pgn, color, level, depth, model });
 
   // An identical request is already running: wait for it instead of paying twice
   if (inFlight.has(key)) return inFlight.get(key);

@@ -22,6 +22,11 @@ import { UsageEvent } from './db/models/UsageEvent.mjs';
 import { mongoUsageStore } from './db/usage-store.mjs';
 import { createQuotaService } from './services/quota-service.mjs';
 import { createEngine } from './engine/create-engine.mjs';
+import { createRedisConnection } from './queue/connection.mjs';
+import { createAnalysisQueue, createAnalysisWorker } from './queue/analysis-queue.mjs';
+import { createAnalysisRequests } from './services/analysis-requests.mjs';
+import { recordUsageEvent } from './db/analysis-store.mjs';
+import "dotenv/config"
 
 requireEnv('MONGODB_URI', 'JWT_SECRET');
 if (process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
@@ -47,11 +52,20 @@ const quota = createQuotaService({
   weeklyLimit: Number(process.env.FREE_WEEKLY_LIMIT || 5),
   globalDailyLimit: Number(process.env.GLOBAL_DAILY_LIMIT || 100),
 });
-const deps = {...createAnalysisDeps(), guard: quota.guard};
+
+if (process.env.NODE_ENV === 'production') requireEnv('REDIS_URL');
+
+const connection = createRedisConnection();
+await connection.ping();                       // fail fast if Redis is unreachable
+const queue = createAnalysisQueue(connection);
+
+const baseDeps = createAnalysisDeps();         // NOTE: no guard here, the worker never checks quota
 const analyses = {
-  analyze: (input) => getOrCreateAnalysis(input, deps),
+  request: createAnalysisRequests({ store: mongoStore, queue, guard: quota.guard, recordEvent: recordUsageEvent }).request,
   find: (key) => mongoStore.find(key),
 };
+
+const worker = process.env.RUN_WORKER === 'false' ? null : createAnalysisWorker({ connection, deps: baseDeps });
 
 const app = createApp({ auth: createAuthService({ users: mongoUserStore }), chesscom: createChessComClient(), analyses, quota });
 const port = process.env.PORT || 3000;
@@ -59,8 +73,20 @@ app.listen(port, () => console.log(`RookAI API on http://localhost:${port}`));
 
 function shutdown(signal) {
   console.log(`${signal} received, shutting down`);
-  server.close(async () => { await disconnectDb(); process.exit(0); });
-  setTimeout(() => process.exit(1), 10_000).unref();   // don't hang forever on a slow request
+  server.close(async () => {
+    try {
+      await worker?.close();      // let the running analysis finish
+      await queue.close();
+      await connection.quit();
+      await disconnectDb();       // last: the worker may still be saving to MongoDB
+      process.exit(0);
+    } catch (e) {
+      console.error('shutdown error:', e.message);
+      process.exit(1);
+    }
+  });
+  setTimeout(() => process.exit(1), 60_000).unref();   // was 10_000; see below
 }
+
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));

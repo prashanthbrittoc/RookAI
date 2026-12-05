@@ -20,7 +20,7 @@ function setup({ weeklyLimit = 3, globalDailyLimit = 100 } = {}) {
 
 test('a new user has the full quota and no reset date', async () => {
   const { q } = setup();
-  expect(await q.status('u1')).toEqual({ limit: 3, used: 0, remaining: 3, resetsAt: null });
+  expect(await q.status('u1')).toEqual({ limit: 3, used: 0, pending: 0, remaining: 3, resetsAt: null });
 });
 
 test('only the last 7 days count, and users are independent', async () => {

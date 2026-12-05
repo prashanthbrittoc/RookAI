@@ -39,18 +39,16 @@ export function createAnalysisRouter({ chesscom, analyses, quota, limiters }) {
 
     const game = await chesscom.getGameById(username, gameId, archive); // the server fetches the PGN
     const level = levelBand(game.myRating);                             // the server decides the level
-    const result = await analyses.analyze({ pgn: game.pgn, color: game.color, level, userId: req.user.id });
-
+    const out = await analyses.request({ pgn: game.pgn, color: game.color, level, userId: req.user.id });
     const { pgn, url, ...gameInfo } = game;
-    res.json({
-      id: result.analysis.cacheKey,
-      cached: result.cached,
-      partial: result.failures.length > 0,       // some explanations failed; this result was not cached
-      failures: result.failures.map(({ ply, kind }) => ({ ply, kind })),
-      game: gameInfo,
-      analysis: toPublicAnalysis(result.analysis),
-      quota: await quota?.status(req.user.id)
-    });
+    const quotaStatus = await quota?.status(req.user.id);
+
+    if (out.status === 'done') {
+      return res.json({ status: 'done', id: out.id, cached: true, game: gameInfo, analysis: toPublicAnalysis(out.analysis), quota: quotaStatus });
+    }
+
+    res.status(202).location(`/jobs/${out.id}`).json({ status: out.status, id: out.id, game: gameInfo, quota: quotaStatus });
+
   }));
 
   r.get('/analysis/:id', requireAuth, asyncHandler(async (req, res) => {

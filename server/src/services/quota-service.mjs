@@ -16,23 +16,26 @@ const DAY = 24 * 60 * 60 * 1000;
 const WEEK = 7 * DAY;
 
 export function createQuotaService({ usage, now = () => Date.now(), weeklyLimit = 5, globalDailyLimit = 100 }) {
-  async function status(userId) {
+  
+  async function status(userId, { pending = 0 } = {}) {
     const events = await usage.userFreshSince(userId, new Date(now() - WEEK));
     const used = events.length;
-    const remaining = Math.max(0, weeklyLimit - used);
-    // A slot frees when enough old analyses leave the window to get back under the limit
-    const resetsAt = remaining === 0 ? new Date(events[used - weeklyLimit].createdAt.getTime() + WEEK) : null;
-    return { limit: weeklyLimit, used, remaining, resetsAt };
+    const remaining = Math.max(0, weeklyLimit - used - pending);
+    // A reset date exists only when COMPLETED analyses fill the quota; otherwise it frees up as jobs finish
+    const resetsAt = remaining === 0 && used >= weeklyLimit
+      ? new Date(events[used - weeklyLimit].createdAt.getTime() + WEEK) : null;
+    return { limit: weeklyLimit, used, pending, remaining, resetsAt };
   }
 
-  async function guard({ userId }) {
-    if (!userId) return;   // scripts and tests without a user are not limited
-    const s = await status(userId);
+  async function guard({ userId, pending = 0, globalPending = 0 }) {
+    if (!userId) return;
+    const s = await status(userId, { pending });
     if (s.remaining === 0) {
       throw new HttpError(429, 'QUOTA_EXCEEDED',
-        `You have used all ${s.limit} free analyses this week`, { limit: s.limit, resetsAt: s.resetsAt.toISOString() });
+        s.resetsAt ? `You have used all ${s.limit} free analyses this week` : 'Your remaining analyses are already in progress',
+        { limit: s.limit, resetsAt: s.resetsAt?.toISOString() ?? null, pending });
     }
-    if ((await usage.globalFreshCount(new Date(now() - DAY))) >= globalDailyLimit) {
+    if ((await usage.globalFreshCount(new Date(now() - DAY))) + globalPending >= globalDailyLimit) {
       throw new HttpError(503, 'SERVICE_BUSY', 'Daily analysis capacity reached, please try again tomorrow');
     }
   }

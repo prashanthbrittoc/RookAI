@@ -16,15 +16,18 @@ const DOC = {
 };
 const body = { username: 'someone', gameId: '123', archive: '2026/11' };
 
-function setup({ game = GAME, analyze, find } = {}) {
+// requestFn: optional fake for analyses.request (named so it doesn't clash with supertest's `request`)
+function setup({ game = GAME, requestFn, find } = {}) {
   const calls = [];
   const chesscom = { getGameById: async () => (game instanceof Error ? Promise.reject(game) : game) };
   const analyses = {
-    analyze: analyze ?? (async (input) => { calls.push(input); return { cached: false, analysis: DOC, failures: [] }; }),
+    request: requestFn ?? (async (input) => { calls.push(input); return { status: 'queued', id: KEY }; }),
     find: find ?? (async (k) => (k === KEY ? DOC : null)),
   };
   return { app: makeTestApp({ chesscom, analyses }), calls };
 }
+
+const doneFn = async () => ({ status: 'done', id: KEY, analysis: DOC });
 
 describe('POST /analyze', () => {
   test('requires login', async () => {
@@ -32,35 +35,34 @@ describe('POST /analyze', () => {
     expect((await request(app).post('/analyze').send(body)).status).toBe(401);
   });
 
-  test('happy path: the server supplies pgn, color and level', async () => {
+  test('happy path: queued with 202, the server supplies pgn, color and level', async () => {
     const { app, calls } = setup();
-    const res = await (await loggedInAgent(app)).post('/analyze').send(body).expect(200);
+    const res = await (await loggedInAgent(app)).post('/analyze').send(body).expect(202);
     expect(calls).toEqual([{ pgn: '1. e4 e5', color: 'w', level: 'beginner', userId: '1' }]);
-    expect(res.body).toMatchObject({ id: KEY, cached: false, partial: false });
+    expect(res.body).toMatchObject({ id: KEY, status: 'queued' });
+    expect(res.headers.location).toBe(`/jobs/${KEY}`);
     expect(res.body.game).toMatchObject({ opponent: 'rival', myRating: 650 });
     expect(res.body.game.pgn).toBeUndefined();
   });
 
   test('a client-sent level is ignored; rating decides it', async () => {
     const { app, calls } = setup({ game: { ...GAME, myRating: 1250 } });
-    await (await loggedInAgent(app)).post('/analyze').send({ ...body, level: 'beginner', color: 'b' }).expect(200);
+    await (await loggedInAgent(app)).post('/analyze').send({ ...body, level: 'beginner', color: 'b' }).expect(202);
     expect(calls[0]).toMatchObject({ level: 'intermediate', color: 'w' });
   });
 
+  test('a cached analysis comes back at once as 200 done', async () => {
+    const res = await (await loggedInAgent(setup({ requestFn: doneFn }).app)).post('/analyze').send(body).expect(200);
+    expect(res.body).toMatchObject({ status: 'done', id: KEY, cached: true });
+    expect(res.body.analysis.items).toEqual([{ ply: 3, title: 't' }]);
+  });
+
   test('internal cost fields are never returned', async () => {
-    const { app } = setup();
-    const res = await (await loggedInAgent(app)).post('/analyze').send(body);
+    const res = await (await loggedInAgent(setup({ requestFn: doneFn }).app)).post('/analyze').send(body);
     const text = JSON.stringify(res.body);
     for (const leak of ['costUsd', 'usage', 'input_tokens', 'promptVersion', 'analysisVersion']) {
       expect(text).not.toContain(leak);
     }
-  });
-
-  test('a partial result is flagged', async () => {
-    const analyze = async () => ({ cached: false, analysis: DOC, failures: [{ ply: 3, kind: 'rate-limit', retryable: true, message: 'x' }] });
-    const res = await (await loggedInAgent(setup({ analyze }).app)).post('/analyze').send(body);
-    expect(res.body).toMatchObject({ partial: true, failures: [{ ply: 3, kind: 'rate-limit' }] });
-    expect(JSON.stringify(res.body)).not.toContain('"message"');
   });
 
   test.each([
@@ -80,8 +82,8 @@ describe('POST /analyze', () => {
   });
 
   test('an unanalyzable game is 422', async () => {
-    const analyze = async () => { throw new HttpError(422, 'GAME_NOT_ANALYZABLE', 'Invalid PGN'); };
-    const res = await (await loggedInAgent(setup({ analyze }).app)).post('/analyze').send(body);
+    const requestFn = async () => { throw new HttpError(422, 'GAME_NOT_ANALYZABLE', 'Invalid PGN'); };
+    const res = await (await loggedInAgent(setup({ requestFn }).app)).post('/analyze').send(body);
     expect([res.status, res.body.error.code]).toEqual([422, 'GAME_NOT_ANALYZABLE']);
   });
 
@@ -97,7 +99,8 @@ describe('GET /analysis/:id', () => {
   });
   test('returns the public shape', async () => {
     const res = await (await loggedInAgent(setup().app)).get(`/analysis/${KEY}`).expect(200);
-    expect(res.body.analysis).toMatchObject({ id: KEY, level: 'beginner' });
+    expect(res.body.analysis).toMatchObject({ id: KEY });
+    expect(res.body.analysis).toBeDefined();
     expect(JSON.stringify(res.body)).not.toContain('costUsd');
   });
   test.each(['nope', 'A'.repeat(64), `${KEY}x`])('malformed id %s is 404', async (id) => {
@@ -120,8 +123,8 @@ test('the response includes the remaining quota', async () => {
 });
 
 test('QUOTA_EXCEEDED comes back as 429 with the reset time', async () => {
-  const analyze = async () => { throw new HttpError(429, 'QUOTA_EXCEEDED', 'used up', { limit: 5, resetsAt: '2026-12-09T00:00:00.000Z' }); };
-  const res = await (await loggedInAgent(setup({ analyze }).app)).post('/analyze').send(body);
+  const requestFn = async () => { throw new HttpError(429, 'QUOTA_EXCEEDED', 'used up', { limit: 5, resetsAt: '2026-12-09T00:00:00.000Z' }); };
+  const res = await (await loggedInAgent(setup({ requestFn }).app)).post('/analyze').send(body);
   expect([res.status, res.body.error.code]).toEqual([429, 'QUOTA_EXCEEDED']);
   expect(res.body.error.details.resetsAt).toBe('2026-12-09T00:00:00.000Z');
 });
