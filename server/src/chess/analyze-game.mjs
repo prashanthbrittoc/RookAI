@@ -12,15 +12,16 @@ import { getPositions } from './pgn.mjs'
 import { scoreToCp, moveLoss } from './score.mjs'
 import { pickTopMistakes } from './classify.mjs'
 
-export async function analyzeGame(engine, pgn, { depth=10, color=null}  = {}) {
+export async function analyzeGame(engine, pgn, { depth=10, color=null, onProgress}  = {}) {
     const positions = getPositions(pgn)
     const fens = [positions[0].fenBefore, ...positions.map(p => p.fenAfter)]
 
     const evals = []
-    for (const fen of fens)
+    for (let i=0; i<fens.length; i++)
     {
-        const r = await engine.evaluate(fen, depth)
+        const r = await engine.evaluate(fens[i], depth)
         evals.push({cp: r.score ? scoreToCp(r.score) : -1000, bestMove: r.bestMove})
+        onProgress?.({ stage: 'engine', done: i + 1, total: positions.length })
     }
 
     const moves = positions.map((p,i) => ({

@@ -37,7 +37,7 @@ export function analysisKeyFor({ pgn, color, level = 'beginner', depth = DEFAULT
 }
 
 export async function getOrCreateAnalysis(
-  { pgn, color, level = 'beginner', depth = DEFAULT_DEPTH, model = DEFAULT_MODEL, userId },
+  { pgn, color, level = 'beginner', depth = DEFAULT_DEPTH, model = DEFAULT_MODEL, userId, onProgress },
     deps
   ) {
   const { store, analyze, explain } = deps;
@@ -68,7 +68,8 @@ export async function getOrCreateAnalysis(
 
     await deps.guard?.({ userId });
 
-    const { moves, topMistakes } = await analyze(pgn, { depth, color });
+    const { moves, topMistakes } = await analyze(pgn, { depth, color, onProgress });
+    onProgress?.({ stage: 'explaining', done: 0, total: topMistakes.length });
     const exp = await explain(topMistakes, { level, model });
 
     await record(deps, {
