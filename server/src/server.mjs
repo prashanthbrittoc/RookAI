@@ -26,6 +26,7 @@ import { createRedisConnection } from './queue/connection.mjs';
 import { createAnalysisQueue, createAnalysisWorker } from './queue/analysis-queue.mjs';
 import { createAnalysisRequests } from './services/analysis-requests.mjs';
 import { recordUsageEvent } from './db/analysis-store.mjs';
+import { createJobStatus } from './services/job-status.mjs';
 import "dotenv/config"
 
 requireEnv('MONGODB_URI', 'JWT_SECRET');
@@ -63,6 +64,7 @@ const baseDeps = createAnalysisDeps();         // NOTE: no guard here, the worke
 const analyses = {
   request: createAnalysisRequests({ store: mongoStore, queue, guard: quota.guard, recordEvent: recordUsageEvent }).request,
   find: (key) => mongoStore.find(key),
+  jobStatus: createJobStatus({ store: mongoStore, queue }).get
 };
 
 const worker = process.env.RUN_WORKER === 'false' ? null : createAnalysisWorker({ connection, deps: baseDeps });

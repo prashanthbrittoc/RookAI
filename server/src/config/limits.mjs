@@ -14,4 +14,5 @@ export const DEFAULT_LIMITS = {
   signup:  { windowMs: 60 * min, limit: 5 },
   games:   { windowMs: min,      limit: 30 },   // per user
   analyze: { windowMs: min,      limit: 5 },    // per user; the weekly free-tier cap comes tomorrow
+  jobs:    { windowMs: min,      limit: 120}
 };

@@ -43,6 +43,8 @@ export async function getOrCreateAnalysis(
   const { store, analyze, explain } = deps;
   const { key, gameHash: gh } = analysisKeyFor({ pgn, color, level, depth, model });
 
+  const progress = (p) => { try { onProgress?.(p); } catch {} };
+
   // An identical request is already running: wait for it instead of paying twice
   if (inFlight.has(key)) return inFlight.get(key);
 
@@ -68,8 +70,8 @@ export async function getOrCreateAnalysis(
 
     await deps.guard?.({ userId });
 
-    const { moves, topMistakes } = await analyze(pgn, { depth, color, onProgress });
-    onProgress?.({ stage: 'explaining', done: 0, total: topMistakes.length });
+    const { moves, topMistakes } = await analyze(pgn, { depth, color, onProgress: progress });
+    progress?.({ stage: 'explaining', done: 0, total: topMistakes.length });
     const exp = await explain(topMistakes, { level, model });
 
     await record(deps, {

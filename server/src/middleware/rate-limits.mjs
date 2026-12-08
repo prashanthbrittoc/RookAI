@@ -23,5 +23,6 @@ export function createRateLimiters(limits) {
     signup: rateLimit({ ...base, ...limits.signup }),
     games: rateLimit({ ...base, ...limits.games, keyGenerator: byUser }),
     analyze: rateLimit({ ...base, ...limits.analyze, keyGenerator: byUser }),
+    jobs: rateLimit({...base, ...limits.jobs, keyGenerator: byUser})
   };
 }

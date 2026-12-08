@@ -25,6 +25,7 @@ export const creds2 = { email: 'c@d.com', password: 'supersecret2' };
 export const TEST_LIMITS = {
   login: { windowMs: 60_000, limit: 1000 }, signup: { windowMs: 60_000, limit: 1000 },
   games: { windowMs: 60_000, limit: 1000 }, analyze: { windowMs: 60_000, limit: 1000 },
+  jobs: { windowMs: 60_000, limit: 1000 }
 };
 
 const defaultQuota = { status: async () => ({ limit: 5, used: 0, remaining: 5, resetsAt: null }) };

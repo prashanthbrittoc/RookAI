@@ -59,6 +59,13 @@ export function createAnalysisRouter({ chesscom, analyses, quota, limiters }) {
     res.json({ analysis: toPublicAnalysis(doc) });
   }));
 
+  r.get('/jobs/:id', requireAuth, limiters.jobs, asyncHandler(async (req, res) => {
+    const out = await analyses.jobStatus(req.params.id);
+    if (!out) throw new HttpError(404, 'JOB_NOT_FOUND', 'No such analysis job (it may have expired). Start a new analysis.');
+    const { analysis, ...rest } = out;
+    res.json({ ...rest, ...(analysis ? { analysis: toPublicAnalysis(analysis) } : {}) });
+  }));
+
   r.get('/usage', requireAuth, limiters.games, asyncHandler(async (req, res) => {
     res.json({ quota: await quota.status(req.user.id) });
   }));

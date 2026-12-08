@@ -118,3 +118,11 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - The quota check runs at enqueue time and counts queued jobs, because with a queue the usage event is only written on completion (otherwise a user could enqueue past their limit).
 - Worker is embedded in the API behind RUN_WORKER; the same code runs as a separate service by flipping the flag. Worker concurrency (2) bounds parallel Stockfish processes.
 - Worker deps carry no guard: quota is enforced once, where the user can be told immediately.
+
+## 2026-12-07: Job status endpoint with progress
+- GET /jobs/:id answers from the cache first (finished work), then from the job (work in flight): queued with position, running with progress, retrying, failed with a safe message. A result outlives its job (jobs expire after 10 minutes, the cache doesn't).
+- Progress is a callback (worker -> service -> engine loop), kept out of the cache key. It is wrapped so a failing progress update can never fail an analysis.
+- Partial results aren't cached, so the job's return value carries them for 10 minutes and the status endpoint serves them from there.
+- Raw failure text is never returned: failedReason is only shown if it is our own {code, message} JSON, otherwise a generic message.
+- Position in the queue is derived from job timestamps rather than list order, which doesn't depend on BullMQ's internal ordering.
+- Polling is rate-limited per user (120/min) so a runaway client loop is bounded.

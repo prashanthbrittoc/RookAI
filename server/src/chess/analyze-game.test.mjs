@@ -41,3 +41,12 @@ test("Black's blunder is measured from Black's point of view", async () => {
   expect(topMistakes).toHaveLength(1);
   expect(topMistakes[0]).toMatchObject({ ply: 2, label: 'blunder', color: 'b' });
 });
+
+test('reports progress once per position, ending at total', async () => {
+  const seen = [];
+  const fake = { evaluate: async () => ({ bestMove: 'e2e4', score: { type: 'cp', value: 20 } }) }
+  await analyzeGame(fake, PGN, { depth: 8, color: 'w', onProgress: (p) => seen.push(p) });
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.every((p, i) => p.stage === 'engine' && p.done === i + 1 && p.total === seen[0].total)).toBe(true);
+  expect(seen.at(-1).done).toBe(seen.at(-1).total);
+});

@@ -21,7 +21,7 @@ export async function analyzeGame(engine, pgn, { depth=10, color=null, onProgres
     {
         const r = await engine.evaluate(fens[i], depth)
         evals.push({cp: r.score ? scoreToCp(r.score) : -1000, bestMove: r.bestMove})
-        onProgress?.({ stage: 'engine', done: i + 1, total: positions.length })
+        onProgress?.({ stage: 'engine', done: i + 1, total: fens.length })
     }
 
     const moves = positions.map((p,i) => ({
