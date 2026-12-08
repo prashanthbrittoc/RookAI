@@ -126,3 +126,10 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Raw failure text is never returned: failedReason is only shown if it is our own {code, message} JSON, otherwise a generic message.
 - Position in the queue is derived from job timestamps rather than list order, which doesn't depend on BullMQ's internal ordering.
 - Polling is rate-limited per user (120/min) so a runaway client loop is bounded.
+
+## 2026-12-08: Redis on Railway, retries and safe failures
+- Redis runs as a Railway service reached over the private network. The connection uses family 0 so it works whether the internal hostname resolves over IPv4 or IPv6. The API's health check does not depend on Redis, so a Redis hiccup doesn't restart a healthy API.
+- One retry with exponential backoff, only for transient causes (engine crash, Claude 429/5xx, network). Invalid input, timeouts and unknown errors fail at once via UnrecoverableError: a retry re-runs Stockfish and Claude, so retries must be rare.
+- Users see only a fixed {code, message} table, stored as JSON in failedReason. Raw error text stays in server logs.
+- Failures consume no quota (usage events are written only on success). Failed attempts' Claude spend isn't recorded; the provider spend limit is the backstop.
+- The worker still runs inside the API (RUN_WORKER=true). Splitting it into its own service is a config change, not a code change.
