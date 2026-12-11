@@ -133,3 +133,11 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Users see only a fixed {code, message} table, stored as JSON in failedReason. Raw error text stays in server logs.
 - Failures consume no quota (usage events are written only on success). Failed attempts' Claude spend isn't recorded; the provider spend limit is the backstop.
 - The worker still runs inside the API (RUN_WORKER=true). Splitting it into its own service is a config change, not a code change.
+
+## 2026-12-11: Client foundation
+- Vite + React + Tailwind in client/ beside server/, plain JavaScript.
+- The client always calls /api/...; in dev Vite proxies it to the server and strips the prefix. A Vercel rewrite can do the same in production, so the cookie is first-party (SameSite=Lax). VITE_API_BASE overrides this if I fall back to cross-site cookies. The cookie decision stays open until Dec 13.
+- One fetch wrapper (credentials: 'include'), one ApiError (status, code, message, details) mirroring the server's error shape.
+- Auth state lives in a context provider. The session is restored by GET /auth/me on load, because the token is an httpOnly cookie the JS can't read.
+- Single-token auth means no silent refresh: a 401 from any non-auth call clears the user and sends them to login.
+- Route guards: ProtectedRoute remembers the page you were headed to; GuestOnly keeps logged-in users off /login.
