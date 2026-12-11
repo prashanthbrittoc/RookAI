@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Button, Card, Input } from '../components/ui';
+import Logo from '../images/rook.png'
 
 // Zod's flattened errors look like { fieldErrors: { email: ['...'] } }. Log err.details once and adapt if yours differ.
 const fieldError = (err, name) => err?.details?.fieldErrors?.[name]?.[0];
@@ -44,8 +45,11 @@ export default function AuthPage({ mode }) {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <Card className="w-full max-w-sm">
-        <h1 className="mb-1 text-xl font-semibold text-center">{isLogin ? 'Welcome back' : 'Create your account'}</h1>
-        <p className="mb-5 text-sm text-slate-400 text-center">♜ RookAI: Your Coach next Door.</p>
+        <h1 className="mb-1 text-xl font-semibold text-center">{isLogin ? 'Welcome back !' : 'Create your account'}</h1>
+        <div className="flex gap-2 justify-center mt-5">
+            <img className="h-5 w-5" src={Logo} alt="Logo"/>
+            <p className="mb-5 text-sm text-muted text-center">RookAI: Your Coach next Door.</p>
+        </div>
 
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <Input id="email" type="email" label="Email" autoComplete="email" value={email}
@@ -55,7 +59,7 @@ export default function AuthPage({ mode }) {
                  onChange={(e) => setPassword(e.target.value)} error={fieldError(error, 'password')} required />
 
           {error && !fieldError(error, 'email') && !fieldError(error, 'password') && (
-            <p role="alert" className="text-sm text-red-400">{error.message}</p>
+            <p role="alert" className="text-sm text-bad">{error.message}</p>
           )}
 
           <Button type="submit" disabled={submitting || !email || !password} className="w-full">
@@ -63,9 +67,9 @@ export default function AuthPage({ mode }) {
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-slate-400">
+        <p className="mt-4 text-center text-sm text-muted">
           {isLogin ? 'New here? ' : 'Already have an account? '}
-          <Link to={isLogin ? '/signup' : '/login'} className="text-blue-400 hover:underline">
+          <Link to={isLogin ? '/signup' : '/login'} className="text-accent hover:underline">
             {isLogin ? 'Create an account' : 'Log in'}
           </Link>
         </p>

@@ -1,4 +1,26 @@
 @import "tailwindcss";
 
-html { color-scheme: dark; }
-body { margin: 0; background: #0b0f17; color: #e5e7eb; font-family: system-ui, sans-serif; }
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+
+  --color-page: #fdfdfb;          /* page background */
+  --color-surface: #ffffff;       /* cards, header */
+  --color-ink: #1a1a1a;           /* main text */
+  --color-muted: #6b7280;         /* secondary text */
+  --color-line: #e5e7eb;          /* borders */
+
+  --color-accent: #ef7070;        /* the coral from your mockup: change this one line to re-brand */
+  --color-accent-hover: #e25a5a;
+  --color-accent-soft: #fdecec;   /* focus rings, hover fills */
+
+  --color-good: #16a34a;
+  --color-warn: #d97706;
+  --color-bad: #dc2626;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { margin: 0; background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.01em; }
+}

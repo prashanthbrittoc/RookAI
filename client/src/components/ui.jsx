@@ -1,31 +1,46 @@
-export function Button({ className = '', ...props }) {
+export function Button({ variant = 'primary', className = '', ...props }) {
+  const styles = {
+    primary: 'bg-accent text-white shadow-sm hover:bg-accent-hover',
+    outline: 'border border-line bg-surface text-ink shadow-sm hover:border-accent hover:text-accent',
+  };
   return (
     <button
-      className={`rounded-lg bg-blue-500 px-4 py-2 font-medium text-white hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`rounded-full px-5 py-2.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
       {...props}
     />
   );
 }
 
-export function Input({ label, id, error, ...props }) {
+export function Input({ label, id, error, className = '', ...props }) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm text-slate-300">{label}</label>
+    <div className={className}>
+      {label && <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-muted">{label}</label>}
       <input
         id={id}
         aria-invalid={!!error}
-        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-blue-500"
+        className="w-full rounded-full border-2 border-line bg-surface px-5 py-2.5 text-ink outline-none transition placeholder:text-gray-400 focus:border-accent focus:ring-4 focus:ring-accent-soft"
         {...props}
       />
-      {error && <p className="mt-1 text-sm text-red-400">{error}</p>}
+      {error && <p className="mt-1.5 px-2 text-sm text-bad">{error}</p>}
     </div>
   );
 }
 
 export const Card = ({ className = '', ...props }) => (
-  <div className={`rounded-xl border border-slate-800 bg-slate-900/60 p-6 ${className}`} {...props} />
+  <div className={`rounded-2xl border border-line bg-surface p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ${className}`} {...props} />
 );
 
 export const Spinner = () => (
-  <div role="status" aria-label="Loading" className="h-6 w-6 animate-spin rounded-full border-2 border-slate-600 border-t-blue-500" />
+  <div role="status" aria-label="Loading" className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent" />
 );
+
+// Small labels, e.g. move grades later: <Badge tone="bad">Blunder</Badge>
+export function Badge({ tone = 'neutral', className = '', ...props }) {
+  const tones = {
+    neutral: 'bg-gray-100 text-gray-700',
+    good: 'bg-green-50 text-green-700',
+    warn: 'bg-amber-50 text-amber-700',
+    bad: 'bg-red-50 text-red-700',
+  };
+  return <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${tones[tone]} ${className}`} {...props} />;
+}
