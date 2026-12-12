@@ -1,3 +1,14 @@
+/*
+Game card (frontend), one per game in the search results.
+Shows the opponent and their rating, a win/loss/draw badge (green, red or grey),
+which colour the user played, the time control and the date.
+The Analyze button asks the server to analyse this game. Whether the result is already
+cached or newly queued, it then opens the analysis page and passes the server's first
+response along, so that page can show something immediately.
+If the request fails (quota used up, server busy, game not found), the server's message
+is shown on the card. The button shows "Starting…" and ignores extra clicks while waiting.
+*/
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { analyzeGame, resultKind } from '../api/games';

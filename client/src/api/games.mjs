@@ -15,15 +15,15 @@ import { api } from './client';
 
 // The ONE place that knows the server's game shape. Fix field names here after Block 1.
 export function toGameVM(raw) {
-  const when = raw.endTime ?? raw.endedAt ?? raw.playedAt ?? raw.date ?? null;
-  const date = when == null ? null : new Date(typeof when === 'number' && when < 1e12 ? when * 1000 : when);
+  const date = raw.endedAt ? new Date(raw.endedAt) : null;
   return {
-    id: raw.id ?? raw.gameId ?? null,
+    id: raw.id ?? null,
     archive: raw.archive ?? null,
-    color: raw.color ?? null,                                  // 'white' | 'black'
+    color: raw.color === 'w' ? 'white' : raw.color === 'b' ? 'black' : null,
     opponent: raw.opponent ?? 'Unknown',
     opponentRating: raw.opponentRating ?? null,
     result: raw.result ?? null,
+    endReason: raw.endReason ?? null,
     timeClass: raw.timeClass ?? null,
     date: date && !Number.isNaN(date.getTime()) ? date : null,
   };
@@ -41,7 +41,7 @@ export function resultKind(result) {
 }
 
 export const fetchGames = (username, signal) =>
-  api(`/games?username=${encodeURIComponent(username)}`, { signal }).then((d) => (d.games ?? d).map(toGameVM));
+  api(`/games/${encodeURIComponent(username)}`, { signal }).then((d) => (d.games ?? d).map(toGameVM));
 
 export const analyzeGame = ({ username, gameId, archive }) =>
   api('/analyze', { method: 'POST', body: { username, gameId, archive } });

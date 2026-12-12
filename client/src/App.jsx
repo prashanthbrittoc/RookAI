@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import AuthPage from './pages/AuthPage';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
+import AnalysisPage from './pages/AnalysisPage';
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="analysis/:id" element={<AnalysisPage />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />

@@ -141,3 +141,10 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Auth state lives in a context provider. The session is restored by GET /auth/me on load, because the token is an httpOnly cookie the JS can't read.
 - Single-token auth means no silent refresh: a 401 from any non-auth call clears the user and sends them to login.
 - Route guards: ProtectedRoute remembers the page you were headed to; GuestOnly keeps logged-in users off /login.
+
+## 2026-12-12: Games list and the Analyze flow
+- All server shapes go through one adapter (toGameVM) so UI components use stable field names and a server change touches one function.
+- useGames cancels the previous request with an AbortController and ignores any aborted response, so a slow search for "A" can't overwrite a newer search for "B".
+- The Analyze button isn't disabled when the quota hits zero: already-analyzed games are free and instant, so the server decides (200 cached, 429 for new work) and the card shows its message.
+- Analyze navigates to /analysis/:id with the POST response in router state, so a cached result can render instantly while the page also asks GET /jobs/:id.
+- Frontend tests (Vitest) cover the fetch wrapper's error mapping and the adapter; components stay thin.
