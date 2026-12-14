@@ -19,8 +19,7 @@ export function toGameVM(raw) {
   return {
     id: raw.id ?? null,
     archive: raw.archive ?? null,
-    color: raw.color === 'w' ? 'white' : raw.color === 'b' ? 'black' : null,
-    opponent: raw.opponent ?? 'Unknown',
+    color: raw.color ? (String(raw.color).toLowerCase().startsWith('b') ? 'black' : 'white') : null,    opponent: raw.opponent ?? 'Unknown',
     opponentRating: raw.opponentRating ?? null,
     result: raw.result ?? null,
     endReason: raw.endReason ?? null,

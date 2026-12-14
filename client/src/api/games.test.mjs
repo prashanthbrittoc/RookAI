@@ -3,10 +3,12 @@ import { fetchGames, resultKind, toGameVM } from './games';
 
 afterEach(() => vi.unstubAllGlobals());
 
-test('toGameVM maps fields and turns epoch seconds into a Date', () => {
-  const g = toGameVM({ id: 'g1', archive: '2026/11', color: 'white', opponent: { username: 'bob', rating: 900 }, result: 'win', timeClass: 'blitz', endTime: 1_764_000_000 });
-  expect(g).toMatchObject({ id: 'g1', archive: '2026/11', opponent: 'bob', opponentRating: 900, timeClass: 'blitz' });
-  expect(g.date).toBeInstanceOf(Date);
+test('toGameVM maps the real server shape', () => {
+  const g = toGameVM({ id: '187038895660', archive: '2026/11', color: 'w', opponent: 'dio-Beqa', opponentRating: 1349,
+    myRating: 1374, result: 'loss', endReason: 'resigned', timeClass: 'rapid', endedAt: '2026-11-12T09:12:33.000Z' });
+  expect(g).toMatchObject({ id: '187038895660', archive: '2026/11', color: 'white', opponent: 'dio-Beqa', opponentRating: 1349, timeClass: 'rapid' });
+  expect(g.date.toISOString()).toBe('2026-11-12T09:12:33.000Z');
+  expect(toGameVM({ color: 'b' }).color).toBe('black');
 });
 
 test('toGameVM survives missing fields', () => {

@@ -31,8 +31,8 @@ export default function GameCard({ game, username }) {
     try {
       const out = await analyzeGame({ username, gameId: game.id, archive: game.archive });
       // 200 "done" (cached) or 202 "queued": either way the analysis page takes over
-      navigate(`/analysis/${out.id}`, { state: { initial: out } });
-    } catch (e) {
+      navigate(`/analysis/${out.id}`, { state: { initial: out, request: { username, gameId: game.id, archive: game.archive } } });
+      } catch (e) {
       setError(e);        // 429 quota, 503 busy, 404, 422: the server's own message is user-friendly
       setBusy(false);
     }
