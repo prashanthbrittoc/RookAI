@@ -148,3 +148,6 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - The Analyze button isn't disabled when the quota hits zero: already-analyzed games are free and instant, so the server decides (200 cached, 429 for new work) and the card shows its message.
 - Analyze navigates to /analysis/:id with the POST response in router state, so a cached result can render instantly while the page also asks GET /jobs/:id.
 - Frontend tests (Vitest) cover the fetch wrapper's error mapping and the adapter; components stay thin.
+
+## 2026-12-14: Complete Analysis Page 
+- The analysis already carried every move (SAN plus eval per ply), so the viewer needed no server change. The adapter joins `mistakes` (positions, UCI moves, loss) with `items` (coaching text) by ply, and converts the engine's best move from UCI to SAN with chess.js against the stored position.

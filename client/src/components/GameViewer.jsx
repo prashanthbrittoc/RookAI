@@ -16,6 +16,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { buildTimeline } from '../chess/replay';
 import { Button, Card } from './ui';
+import { uciToSan } from '../chess/replay.mjs';
+import MistakePanel from './MistakePanel';
 
 const MARK = { blunder: 'text-bad', mistake: 'text-warn', inaccuracy: 'text-amber-500' };
 const clamp = (n, last) => Math.max(0, Math.min(last, n));
@@ -68,6 +70,10 @@ export default function GameViewer({ vm }) {
   }
 
   const here = marks.get(cur.index);
+  const sortedIdx = useMemo(() => vm.mistakes.map((m) => m.index).sort((a, b) => a - b), [vm.mistakes]);
+  const prevIdx = [...sortedIdx].reverse().find((i) => i < cur.index);
+  const nextIdx = sortedIdx.find((i) => i > cur.index);
+  const bestSan = here ? uciToSan(here.fenBefore, here.bestUci) : null;
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
       <div>
@@ -97,7 +103,15 @@ export default function GameViewer({ vm }) {
             </div>
           ))}
         </Card>
-        {/* Sunday: the explanation panel goes here */}
+        <MistakePanel
+        mistake={here}
+        bestSan={bestSan}
+        hasPrev={prevIdx !== undefined}
+        hasNext={nextIdx !== undefined}
+        onPrev={() => setStep(prevIdx + 1)}
+        onNext={() => setStep(nextIdx + 1)}
+        />
+
       </div>
     </div>
   );
