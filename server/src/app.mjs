@@ -47,11 +47,6 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
   app.use('/auth', createAuthRouter({ auth, limiters }));
   app.use('/games', createGamesRouter({ chesscom, limiters }));
   app.use(createAnalysisRouter({ chesscom, analyses, limiters, quota }));
-  
-  app.get('/debug/ip', (req, res) => res.json({
-    ip: req.ip,
-    forwardedFor: req.headers['x-forwarded-for'],
-  }));
 
   app.get('/api/debug/ip', (req, res) => res.json({ ip: req.ip, headers: req.headers }));
 
