@@ -53,7 +53,7 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
     forwardedFor: req.headers['x-forwarded-for'],
   }));
 
-  app.get('/debug/ip', (req, res) => res.json({ ip: req.ip, xff: req.headers['x-forwarded-for'] ?? null }));
+  app.get('/api/debug/ip', (req, res) => res.json({ ip: req.ip, headers: req.headers }));
 
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use(errorHandler);
