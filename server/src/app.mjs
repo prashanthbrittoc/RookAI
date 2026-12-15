@@ -48,7 +48,7 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
   app.use('/games', createGamesRouter({ chesscom, limiters }));
   app.use(createAnalysisRouter({ chesscom, analyses, limiters, quota }));
 
-  app.get('/api/debug/ip', (req, res) => res.json({ ip: req.ip, headers: req.headers }));
+  app.get('/debug/ip', (req, res) => res.json({ ip: req.ip, headers: req.headers }));
 
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use(errorHandler);
