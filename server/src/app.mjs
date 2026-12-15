@@ -40,6 +40,13 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
   app.use(originCheck(allowedOrigins))
+  app.use((req, res, next) => {
+    const secret = process.env.ORIGIN_SECRET;
+    const fromVercel = secret && req.get('x-origin-secret') === secret;
+    const ip = fromVercel ? req.get('x-vercel-forwarded-for') : req.get('x-real-ip');
+    if (ip) Object.defineProperty(req, 'ip', { value: ip.split(',')[0].trim() });
+    next();
+  });
 
   const limiters = createRateLimiters(limits)
 
@@ -48,7 +55,10 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
   app.use('/games', createGamesRouter({ chesscom, limiters }));
   app.use(createAnalysisRouter({ chesscom, analyses, limiters, quota }));
 
-  app.get('/debug/ip', (req, res) => res.json({ ip: req.ip, headers: req.headers }));
+  app.get('/debug/ip', (req, res) => res.json({
+    ip: req.ip,
+    viaVercel: req.get('x-origin-secret') === process.env.ORIGIN_SECRET,
+  }));
 
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use(errorHandler);
