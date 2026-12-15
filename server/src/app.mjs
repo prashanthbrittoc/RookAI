@@ -43,8 +43,8 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
   app.use((req, res, next) => {
     const secret = process.env.ORIGIN_SECRET;
     const fromVercel = secret && req.get('x-origin-secret') === secret;
-    const ip = fromVercel ? req.get('x-vercel-forwarded-for') : req.get('x-real-ip');
-    if (ip) Object.defineProperty(req, 'ip', { value: ip.split(',')[0].trim() });
+    const ip = fromVercel ? req.get('x-vercel-proxied-for') : req.get('x-real-ip');
+    if (ip) Object.defineProperty(req, 'ip', { value: ip.split(',').pop().trim() });
     next();
   });
 
