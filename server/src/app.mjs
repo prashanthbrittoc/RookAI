@@ -55,14 +55,6 @@ export function createApp({ auth, chesscom, analyses, allowedOrigins = parseOrig
   app.use('/games', createGamesRouter({ chesscom, limiters }));
   app.use(createAnalysisRouter({ chesscom, analyses, limiters, quota }));
 
-  app.get('/debug/ip', (req, res) => res.json({
-    ip: req.ip,
-    viaVercel: req.get('x-origin-secret') === process.env.ORIGIN_SECRET,
-    vff: req.get('x-vercel-forwarded-for') ?? null,
-    vpf: req.get('x-vercel-proxied-for') ?? null,
-    fwd: req.get('forwarded') ?? null,
-  }));
-
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }));
   app.use(errorHandler);
   return app;
