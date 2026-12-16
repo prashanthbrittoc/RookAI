@@ -18,14 +18,18 @@ import { buildTimeline } from '../chess/replay';
 import { Button, Card } from './ui';
 import { uciToSan } from '../chess/replay.mjs';
 import MistakePanel from './MistakePanel';
+import SummaryHeader from './SummaryHeader';
+import { summarize } from '../chess/summary.mjs';
 
 const MARK = { blunder: 'text-bad', mistake: 'text-warn', inaccuracy: 'text-amber-500' };
 const clamp = (n, last) => Math.max(0, Math.min(last, n));
 const HIGHLIGHT = 'rgba(239, 112, 112, 0.35)';
 
+
 export default function GameViewer({ vm }) {
   const steps = useMemo(() => buildTimeline(vm.moves), [vm.moves]);
   const marks = useMemo(() => new Map(vm.mistakes.map((m) => [m.index, m])), [vm.mistakes]);
+  const summary = useMemo(() => summarize(vm), [vm]);
   const last = steps.length - 1;
   const [step, setStep] = useState(0);          // 0 = start position, n = after n plies
   const activeRef = useRef(null);
@@ -75,43 +79,46 @@ export default function GameViewer({ vm }) {
   const nextIdx = sortedIdx.find((i) => i > cur.index);
   const bestSan = here ? uciToSan(here.fenBefore, here.bestUci) : null;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
-      <div>
-        <div className="w-full max-w-140">
-          <Chessboard options={{ position: cur.fen, boardOrientation: vm.color, allowDragging: false, squareStyles }} />
+    <div className='space-y-6'>
+      <SummaryHeader summary={summary} onJump={(i) => setStep(i + 1)} />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,560px)_1fr]">
+        <div>
+          <div className="w-full max-w-140">
+            <Chessboard options={{ position: cur.fen, boardOrientation: vm.color, allowDragging: false, squareStyles }} />
+          </div>
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <Button variant="outline" aria-label="Start" onClick={() => setStep(0)} disabled={step === 0}>⏮</Button>
+            <Button variant="outline" aria-label="Previous move" onClick={() => setStep((s) => clamp(s - 1, last))} disabled={step === 0}>◀</Button>
+            <Button variant="outline" aria-label="Next move" onClick={() => setStep((s) => clamp(s + 1, last))} disabled={step === last}>▶</Button>
+            <Button variant="outline" aria-label="End" onClick={() => setStep(last)} disabled={step === last}>⏭</Button>
+          </div>
+          <p className="mt-2 text-center text-xs text-muted">Tip: use the ← → arrow keys</p>
         </div>
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <Button variant="outline" aria-label="Start" onClick={() => setStep(0)} disabled={step === 0}>⏮</Button>
-          <Button variant="outline" aria-label="Previous move" onClick={() => setStep((s) => clamp(s - 1, last))} disabled={step === 0}>◀</Button>
-          <Button variant="outline" aria-label="Next move" onClick={() => setStep((s) => clamp(s + 1, last))} disabled={step === last}>▶</Button>
-          <Button variant="outline" aria-label="End" onClick={() => setStep(last)} disabled={step === last}>⏭</Button>
+
+        <div className="space-y-4">
+          <p className="text-sm text-muted" aria-live="polite">
+            {step === 0 ? 'Start position' : `Move ${Math.floor(cur.index / 2) + 1}${cur.index % 2 === 0 ? '.' : '…'} ${cur.san}`}
+            {here && <span className={`ml-2 font-medium capitalize ${MARK[here.label]}`}> {here.label}</span>}
+          </p>
+          <Card className="max-h-120 overflow-y-auto p-3">
+            {pairs.map((i) => (
+              <div key={i} className="grid grid-cols-[2.5rem_1fr_1fr] items-center text-sm">
+                <span className="text-muted">{i / 2 + 1}.</span>
+                <MoveButton i={i} />
+                <MoveButton i={i + 1} />
+              </div>
+            ))}
+          </Card>
+          <MistakePanel
+          mistake={here}
+          bestSan={bestSan}
+          hasPrev={prevIdx !== undefined}
+          hasNext={nextIdx !== undefined}
+          onPrev={() => setStep(prevIdx + 1)}
+          onNext={() => setStep(nextIdx + 1)}
+          />
+
         </div>
-        <p className="mt-2 text-center text-xs text-muted">Tip: use the ← → arrow keys</p>
-      </div>
-
-      <div className="space-y-4">
-        <p className="text-sm text-muted" aria-live="polite">
-          {step === 0 ? 'Start position' : `Move ${Math.floor(cur.index / 2) + 1}${cur.index % 2 === 0 ? '.' : '…'} ${cur.san}`}
-          {here && <span className={`ml-2 font-medium capitalize ${MARK[here.label]}`}> {here.label}</span>}
-        </p>
-        <Card className="max-h-120 overflow-y-auto p-3">
-          {pairs.map((i) => (
-            <div key={i} className="grid grid-cols-[2.5rem_1fr_1fr] items-center text-sm">
-              <span className="text-muted">{i / 2 + 1}.</span>
-              <MoveButton i={i} />
-              <MoveButton i={i + 1} />
-            </div>
-          ))}
-        </Card>
-        <MistakePanel
-        mistake={here}
-        bestSan={bestSan}
-        hasPrev={prevIdx !== undefined}
-        hasNext={nextIdx !== undefined}
-        onPrev={() => setStep(prevIdx + 1)}
-        onNext={() => setStep(nextIdx + 1)}
-        />
-
       </div>
     </div>
   );
