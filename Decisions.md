@@ -151,3 +151,9 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 
 ## 2026-12-14: Complete Analysis Page 
 - The analysis already carried every move (SAN plus eval per ply), so the viewer needed no server change. The adapter joins `mistakes` (positions, UCI moves, loss) with `items` (coaching text) by ply, and converts the engine's best move from UCI to SAN with chess.js against the stored position.
+
+## 2026-12-15: Production setup behind Vercel
+- The browser only talks to Vercel; a rewrite forwards /api/* to Railway. The cookie is first-party (SameSite=Lax), which also works in Safari, and there is no CORS to manage.
+- Two proxies sit in front of Express, so TRUST_PROXY is set to the hop count I measured (a temporary route showing req.ip and X-Forwarded-For, plus a spoofed-header test). Per-IP limits now see the real visitor.
+- Only the production address is in CLIENT_ORIGINS, so preview deployments are rejected by the origin check by design.
+- Production limits are set from the Anthropic spend cap down: per-user weekly quota, a global daily ceiling, and a provider monthly limit.
