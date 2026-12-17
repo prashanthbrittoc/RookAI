@@ -1,4 +1,4 @@
-i/*
+/*
 Usage report script (dev tool).
 Connects to MongoDB and prints a cost and usage summary for the last N days (0 = all time):
 total requests, cache hit rate, money spent and saved by the cache, tokens used,
