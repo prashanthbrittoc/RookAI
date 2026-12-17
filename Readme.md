@@ -5,7 +5,7 @@ finds where you lost ground with Stockfish, then explains each mistake in plain 
 
 **Live demo:** https://rookai-three.vercel.app  ·  [![CI](https://github.com/prashanthbrittoc/RookAI/actions/workflows/ci.yml/badge.svg)](https://github.com/prashanthbrittoc/RookAI/actions)
 
-![RookAI analysis screen](docs/GameAnalysis.png)
+![RookAI analysis screen](Docs/GameAnalysis.png)
 
 ## What it does
 - Pulls your recent games from the public Chess.com API
