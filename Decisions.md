@@ -165,3 +165,9 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Loading uses skeleton cards (same shape as the final cards) and respects reduced-motion settings.
 - Lighthouse run against the live site; scores recorded in the README.
 - Improved Lighthouse scores to 100 accessibility / 100 best practices / 96+ performance on the main page (accessibility up from 95, SEO from 83 to 92) through a contrast, semantic-heading and metadata pass.
+
+## 2026-12-17: README
+- README leads with the live demo, a screenshot and real numbers, because that's what a reader sees in the first 90 seconds.
+- Architecture is a Mermaid diagram in the README, so it renders on GitHub and stays editable.
+- Env var table is generated from a grep of the code, not from memory.
+- Known limitations are listed openly.
