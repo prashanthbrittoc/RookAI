@@ -157,3 +157,11 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Two proxies sit in front of Express, so TRUST_PROXY is set to the hop count I measured (a temporary route showing req.ip and X-Forwarded-For, plus a spoofed-header test). Per-IP limits now see the real visitor.
 - Only the production address is in CLIENT_ORIGINS, so preview deployments are rejected by the origin check by design.
 - Production limits are set from the Anthropic spend cap down: per-user weekly quota, a global daily ceiling, and a provider monthly limit.
+
+## 2026-12-16: Polish
+- The summary header is computed in the browser from data the analysis already returns (a pure function with tests), so no server change was needed.
+- Average loss per move uses only the player's own moves.
+- An error boundary replaces a blank screen with a message and a reload button.
+- Loading uses skeleton cards (same shape as the final cards) and respects reduced-motion settings.
+- Lighthouse run against the live site; scores recorded in the README.
+- Improved Lighthouse scores to 100 accessibility / 100 best practices / 96+ performance on the main page (accessibility up from 95, SEO from 83 to 92) through a contrast, semantic-heading and metadata pass.
