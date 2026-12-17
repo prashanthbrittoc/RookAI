@@ -54,7 +54,7 @@ export default function Home() {
         {status === 'idle' && <HowItWorks/>}
         {status === 'loading' && (
           <>
-            <div className="flex items-center justify-center gap-3 text-muted"><Spinner /> Fetching games from Chess.com…</div>
+            <div className="flex items-center justify-center gap-3 text-muted mb-10"><Spinner /> Fetching games from Chess.com…</div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }, (_, i) => <GameCardSkeleton key={i} />)}
             </div>
