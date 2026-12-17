@@ -87,10 +87,10 @@ export default function GameViewer({ vm }) {
             <Chessboard options={{ position: cur.fen, boardOrientation: vm.color, allowDragging: false, squareStyles }} />
           </div>
           <div className="mt-4 flex items-center justify-center gap-2">
-            <Button variant="outline" aria-label="Start" onClick={() => setStep(0)} disabled={step === 0}>⏮</Button>
-            <Button variant="outline" aria-label="Previous move" onClick={() => setStep((s) => clamp(s - 1, last))} disabled={step === 0}>◀</Button>
-            <Button variant="outline" aria-label="Next move" onClick={() => setStep((s) => clamp(s + 1, last))} disabled={step === last}>▶</Button>
-            <Button variant="outline" aria-label="End" onClick={() => setStep(last)} disabled={step === last}>⏭</Button>
+            <Button className='min-w-12' variant="outline" aria-label="Start" onClick={() => setStep(0)} disabled={step === 0}>⏮</Button>
+            <Button className='min-w-12' variant="outline" aria-label="Previous move" onClick={() => setStep((s) => clamp(s - 1, last))} disabled={step === 0}>◀</Button>
+            <Button className='min-w-12' variant="outline" aria-label="Next move" onClick={() => setStep((s) => clamp(s + 1, last))} disabled={step === last}>▶</Button>
+            <Button className='min-w-12' variant="outline" aria-label="End" onClick={() => setStep(last)} disabled={step === last}>⏭</Button>
           </div>
           <p className="mt-2 text-center text-xs text-muted">Tip: use the ← → arrow keys</p>
         </div>
@@ -100,12 +100,12 @@ export default function GameViewer({ vm }) {
             {step === 0 ? 'Start position' : `Move ${Math.floor(cur.index / 2) + 1}${cur.index % 2 === 0 ? '.' : '…'} ${cur.san}`}
             {here && <span className={`ml-2 font-medium capitalize ${MARK[here.label]}`}> {here.label}</span>}
           </p>
-          <Card className="max-h-120 overflow-y-auto p-3">
+          <Card className="max-h-64 lg:max-h-120 overflow-y-auto p-3">
             {pairs.map((i) => (
               <div key={i} className="grid grid-cols-[2.5rem_1fr_1fr] items-center text-sm">
                 <span className="text-muted">{i / 2 + 1}.</span>
-                <MoveButton i={i} />
-                <MoveButton i={i + 1} />
+                <MoveButton className='py-2 lg:py-1' i={i} />
+                <MoveButton className='py-2 lg:py-1' i={i + 1} />
               </div>
             ))}
           </Card>

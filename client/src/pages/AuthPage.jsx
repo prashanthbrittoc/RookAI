@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Button, Card, Input } from '../components/ui';
 import Logo from '../images/rook.png'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.mjs';
 
 // Zod's flattened errors look like { fieldErrors: { email: ['...'] } }. Log err.details once and adapt if yours differ.
 const fieldError = (err, name) => err?.details?.fieldErrors?.[name]?.[0];
@@ -27,6 +28,7 @@ export default function AuthPage({ mode }) {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  useDocumentTitle(isLogin ? 'Log in' : 'Sign up')
 
   async function onSubmit(e) {
     e.preventDefault();

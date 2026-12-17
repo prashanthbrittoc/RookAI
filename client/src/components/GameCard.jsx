@@ -41,7 +41,7 @@ export default function GameCard({ game, username }) {
   return (
     <Card className="flex flex-col gap-3 p-5 transition hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-lg leading-tight">vs {game.opponent}{game.opponentRating ? ` (${game.opponentRating})` : ''}</h3>
+        <h2 className="text-lg leading-tight">vs {game.opponent}{game.opponentRating ? ` (${game.opponentRating})` : ''}</h2>
         <Badge tone={TONE[kind]}>{LABEL[kind]}</Badge>
       </div>
       <p className="text-sm text-muted">

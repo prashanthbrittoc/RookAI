@@ -5,7 +5,7 @@ export function Button({ variant = 'primary', className = '', ...props }) {
   };
   return (
     <button
-      className={`rounded-full px-5 py-2.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
+      className={`rounded-full px-5 py-2.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${styles[variant]} ${className}`}
       {...props}
     />
   );

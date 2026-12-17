@@ -23,6 +23,7 @@ import { useJob } from '../hooks/useJob';
 import { Button, Card, Spinner } from '../components/ui';
 import JobStatus from '../components/JobStatus';
 import GameViewer from '../components/GameViewer';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.mjs';
 
 // A retry navigates again with a new location.key, which remounts the screen and restarts polling
 export default function AnalysisPage() {
@@ -39,6 +40,8 @@ function AnalysisScreen() {
   const request = state?.request;
   const [busy, setBusy] = useState(false);
   const [retryError, setRetryError] = useState(null);
+  useDocumentTitle('Analysis')
+
 
   async function retry() {
     setBusy(true); setRetryError(null);
