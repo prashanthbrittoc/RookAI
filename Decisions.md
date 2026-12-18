@@ -171,3 +171,7 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 - Architecture is a Mermaid diagram in the README, so it renders on GitHub and stays editable.
 - Env var table is generated from a grep of the code, not from memory.
 - Known limitations are listed openly.
+
+## 2026-12-18: Demo
+- Used a README GIF and screenshots in place of a narrated video. They show up where people already look (the repo page), and they cost much less to produce and maintain.
+- Recorded with a separate demo account, one fresh analysis for the progress flow, cached games for everything else.
