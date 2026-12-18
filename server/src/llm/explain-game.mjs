@@ -15,7 +15,7 @@ import { mapLimit } from '../utils/concurrency.mjs';
 import { classifyError } from './errors.mjs';
 import { costUsd } from './pricing.mjs';
 
-export const MAX_EXPLANATIONS = 5;
+export const MAX_EXPLANATIONS = 10;
 export const CONCURRENCY = 3;
 
 export async function explainGame(mistakes, {
