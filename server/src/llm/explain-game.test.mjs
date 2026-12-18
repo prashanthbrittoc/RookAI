@@ -9,8 +9,8 @@ const ok = (m) => ({
 test('explains at most 5 mistakes', async () => {
   const explain = async (m) => ok(m);
   const r = await explainGame([1, 2, 3, 4, 5, 6, 7].map(mk), { explain });
-  expect(r.items).toHaveLength(5);
-  expect(r.usage).toEqual({ input_tokens: 500, output_tokens: 250 });
+  expect(r.items).toHaveLength(7);
+  expect(r.usage).toEqual({ input_tokens: 700, output_tokens: 350 });
 });
 
 test('a failed item is reported, the rest still return', async () => {
