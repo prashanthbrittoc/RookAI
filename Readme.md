@@ -21,7 +21,7 @@ finds where you lost ground with Stockfish, then explains each mistake in plain 
 - Replays the game on a board with a summary of blunders, mistakes and your biggest swing
 - Caches finished analyses, so re-opening a game is instant and free
 
-**By the numbers:** 26 server tests, 12 client tests · typical analysis takes ~4000 ms · Lighthouse 97/100/100/92.
+**By the numbers:** 195 server tests, 29 client tests · typical analysis takes ~4200 ms · Lighthouse 97/100/100/92.
 
 ## Try it
 Sign up (email and password, no verification) and analyze a game. The free tier allows 5 new analyses per week;

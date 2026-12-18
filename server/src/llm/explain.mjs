@@ -89,7 +89,7 @@ function parseExplanation(text) {
   }
 
   if (data.explanation.length > 600) {
-    throw new Error(`explanation too long (${parsed.explanation.length} chars)`);
+    throw new Error(`explanation too long (${data.explanation.length} chars)`);
   }
   
   return { title: data.title.trim(), explanation: data.explanation.trim(), tip: data.tip.trim() };

@@ -29,7 +29,7 @@ import { recordUsageEvent } from './db/analysis-store.mjs';
 import { createJobStatus } from './services/job-status.mjs';
 import "dotenv/config"
 
-requireEnv('MONGODB_URI', 'JWT_SECRET');
+requireEnv('MONGODB_URI', 'JWT_SECRET', 'ANTHROPIC_API_KEY');
 if (process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
 
 async function checkEngine() {
