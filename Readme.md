@@ -122,12 +122,12 @@ cd client && npm install && npm run dev   # app on :5173, /api is proxied to :30
 | `BCRYPT_COST` | no | 12 | bcrypt work factor for password hashing |
 | **Deployment** | | | |
 | `TRUST_PROXY` | no | 2 | Number of proxy hops (2 on Vercel + Railway) |
-| `COOKIE_SAMESITE` | no | ? | `lax` in production |
+| `COOKIE_SAMESITE` | no |   | `lax` in production |
 
 ### Client (`client/.env`)
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `VITE_API_BASE` | no | ? | Base URL for API calls |
+| `VITE_API_BASE` | no |   | Base URL for API calls |
 
 ## Tests
 ```bash
