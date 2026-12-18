@@ -124,6 +124,7 @@ export async function explainMistake(m, { model = DEFAULT_MODEL, level = 'beginn
       lastError = e;
     }
   }
+  console.log(lastError.message)
   throw new BadOutputError(`Could not get valid JSON after 2 attempts: ${lastError.message}`, usage);
 }
 
