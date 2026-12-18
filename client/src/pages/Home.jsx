@@ -39,16 +39,45 @@ export default function Home() {
 
   return (
     <>
-      <section className="mx-auto max-w-3xl pt-2 text-center">
-        <h1 className="text-3xl sm:text-5xl">Learn from your own games.</h1>
-        <p className="mt-3 text-muted">Enter your Chess.com username for plain-English coaching on your mistakes.</p>
-        <form className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-center" onSubmit={onSearch}>
-          <Input id="username" aria-label="Chess.com username" placeholder="Enter your username…" className="w-full sm:max-w-sm"
-                 value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" />
-          <Button className='w-full sm:w-auto' type="submit" disabled={!username.trim()}>Search</Button>
-        </form>
-        <div className="mt-4"><QuotaBadge quota={quota} /></div>
-      </section>
+      <div className="relative isolate overflow-hidden mb-10">
+        {/* soft orb behind the hero */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-4 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-accent-soft blur-3xl motion-safe:animate-float"
+        />
+
+        {/* floating preview cards: wide screens only, so they never touch the text */}
+        <div aria-hidden="true" className="pointer-events-none hidden xl:block">
+          <div className="absolute left-0 top-16 rounded-2xl border border-line bg-surface px-4 py-3 text-left shadow-sm motion-safe:animate-float">
+            <p className="text-xs text-muted">Move 14 · a3</p>
+            <p className="text-sm font-semibold text-bad">Blunder · −2.1 pawns</p>
+          </div>
+          <div
+            className="absolute right-0 top-30 rounded-2xl border border-line bg-surface px-4 py-3 text-left shadow-sm motion-safe:animate-float"
+            style={{ animationDelay: '1.5s' }}
+          >
+            <p className="text-xs text-muted">Move 11 · h3</p>
+            <p className="text-sm font-semibold text-warn">Mistake · −1.2 pawns</p>
+          </div>
+        </div>
+
+        <section className="mx-auto max-w-3xl pt-2 text-center">
+          <h1 className="text-3xl sm:text-5xl motion-safe:animate-fade-up">Learn from your own games.</h1>
+          <p className="mt-3 text-muted motion-safe:animate-fade-up" style={{ animationDelay: '120ms' }}>
+            Enter your Chess.com username for plain-English coaching on your mistakes.
+          </p>
+          <form
+            className="mt-8 flex flex-col items-stretch gap-3 motion-safe:animate-fade-up sm:flex-row sm:items-start sm:justify-center"
+            style={{ animationDelay: '240ms' }}
+            onSubmit={onSearch}
+          >
+            <Input id="username" aria-label="Chess.com username" placeholder="Enter your username…" className="w-full sm:max-w-sm"
+                  value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" />
+            <Button className="w-full sm:w-auto" type="submit" disabled={!username.trim()}>Search</Button>
+          </form>
+          <div className="my-4"><QuotaBadge quota={quota} /></div>
+        </section>
+      </div>
 
       <section className="mt-12" aria-live="polite">
         {status === 'idle' && <HowItWorks/>}
