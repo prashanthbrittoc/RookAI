@@ -175,3 +175,9 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 ## 2026-12-18: Demo
 - Used a README GIF and screenshots in place of a narrated video. They show up where people already look (the repo page), and they cost much less to produce and maintain.
 - Recorded with a separate demo account, one fresh analysis for the progress flow, cached games for everything else.
+
+## 2026-12-19: Moved API and Redis to Singapore
+- Railway (API + Redis) was in US East, MongoDB Atlas in Mumbai: each of the ~6-8 sequential
+  DB/Redis calls in POST /analyze crossed the ocean.
+- Moved Railway services to Singapore (closest region to Mumbai and to Indian users).
+- POST /analyze: 1.9 s → ~600 ms (median of 5, measured from the browser).
