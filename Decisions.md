@@ -181,3 +181,7 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
   DB/Redis calls in POST /analyze crossed the ocean.
 - Moved Railway services to Singapore (closest region to Mumbai and to Indian users).
 - POST /analyze: 1.9 s → ~600 ms (median of 5, measured from the browser).
+
+## 2026-12-19: Ship prep
+- Verified a fresh clone against an empty database following only the README; fixed the gaps it found.
+- Known gap: with Redis down, the API hangs instead of failing fast with a 503.

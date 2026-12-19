@@ -2,4 +2,5 @@ node_modules/
 .env
 games/
 out/
-resume_bullets.txt
+resumeBullets.txt
+questions.txt
