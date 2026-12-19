@@ -185,3 +185,7 @@ process; theme tagging is a heuristic; explanations are only as good as the engi
 ## 2026-12-19: Ship prep
 - Verified a fresh clone against an empty database following only the README; fixed the gaps it found.
 - Known gap: with Redis down, the API hangs instead of failing fast with a 503.
+
+## 2026-12-20: Shipped v1.0.0
+- Final checks on the live site from a private window and a phone; production guards verified (quota 5/week, global daily ceiling, spend cap, no debug routes).
+- Known later items: token revocation, SSE instead of polling, splitting the worker into its own service.
